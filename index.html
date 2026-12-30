@@ -3,24 +3,89 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>تقویم ۱۴۰۵</title>
+    <meta
+      name="description"
+      content="φCalendar — تقویم سالانه ۱۴۰۵ هجری شمسی با تاریخ‌های میلادی و قمری، مناسبت‌های رسمی و چاپ رنگی استاندارد در ابعاد 93×50، A1، A2 و A3."
+    />
+    <meta property="og:title" content="φCalendar — تقویم سالانه ۱۴۰۵" />
+    <meta
+      property="og:description"
+      content="Annual 1405 Jalali poster calendar with Gregorian & Hijri dates, official holidays, and print-ready sizes."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://c.phicloud.ir/" />
+    <meta name="theme-color" content="#080b12" />
+    <link rel="canonical" href="https://c.phicloud.ir/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>φCalendar — تقویم ۱۴۰۵</title>
     <link rel="stylesheet" href="./styles.css" />
     <script src="./calendar-data.js"></script>
     <script src="./calendar.js" defer></script>
   </head>
-  <body data-print-size="poster">
+  <body data-print-size="poster" data-ui-theme="dark">
     <header class="app-toolbar">
-      <div class="brand">
-        <strong>تقویم ۱۴۰۵</strong>
-        <span>c.phicloud.ir | چاپ رنگی</span>
-      </div>
-      <div class="toolbar-actions">
-        <div class="size-switcher" aria-label="سایز چاپ">
-          <button type="button" class="size-option is-active" data-print-size="poster" aria-pressed="true">93×50</button>
-          <button type="button" class="size-option" data-print-size="a1" aria-pressed="false">A1</button>
-          <button type="button" class="size-option" data-print-size="a2" aria-pressed="false">A2</button>
-          <button type="button" class="size-option" data-print-size="a3" aria-pressed="false">A3</button>
+      <div class="toolbar-start">
+        <div class="brand" dir="ltr">
+          <svg
+            class="brand-mascot"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="74 0 92 100"
+            width="26"
+            height="28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect x="90" y="29" width="62" height="57" rx="11" class="m-shade" stroke="#2cb5e8" stroke-width="3.6" />
+            <rect x="84" y="22" width="64" height="60" rx="11" class="m-body" stroke="#2cb5e8" stroke-width="4.2" />
+            <path d="M84 39 L148 39" stroke="#2cb5e8" stroke-width="3.4" />
+            <path d="M101 13 L101 25M131 13 L131 25" stroke="#2cb5e8" stroke-width="4.4" stroke-linecap="round" />
+            <ellipse cx="101" cy="59.5" rx="4.2" ry="2.4" class="m-cheek" />
+            <ellipse cx="131" cy="59.5" rx="4.2" ry="2.4" class="m-cheek" />
+            <path d="M101.5 54 C103 50, 107.5 50, 109 54M123 54 C124.5 50, 129 50, 130.5 54" class="m-face" stroke-width="2.9" stroke-linecap="round" />
+            <path d="M111.5 57.5 C114 62, 118.5 62, 121 57.5" class="m-face" stroke-width="2.7" stroke-linecap="round" />
+          </svg>
+          <strong>φCalendar</strong>
         </div>
+        <span class="brand-sub">تقویم ۱۴۰۵</span>
+        <nav class="eco-links" aria-label="اکوسیستم φ Cloud">
+          <a href="https://phicloud.ir/" class="eco-link" dir="ltr">φ Cloud</a>
+          <a href="https://p.phicloud.ir/" class="eco-link" dir="ltr">φPlanner</a>
+        </nav>
+      </div>
+
+      <div class="toolbar-actions">
+        <div class="size-wrap">
+          <div class="size-switcher" role="group" aria-label="سایز چاپ">
+            <button type="button" class="size-option is-active" data-print-size="poster" aria-pressed="true">93×50</button>
+            <button type="button" class="size-option" data-print-size="a1" aria-pressed="false">A1</button>
+            <button type="button" class="size-option" data-print-size="a2" aria-pressed="false">A2</button>
+            <button type="button" class="size-option" data-print-size="a3" aria-pressed="false">A3</button>
+          </div>
+          <span class="size-dim" id="sizeDim" dir="ltr">930×500 mm</span>
+        </div>
+
+        <div class="zoom-controls" role="group" aria-label="بزرگ‌نمایی نمایش">
+          <button type="button" class="icon-btn" id="zoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">−</button>
+          <button type="button" class="zoom-fit-btn" id="zoomFitBtn" title="تنظیم با عرض صفحه">تناسب</button>
+          <button type="button" class="icon-btn" id="zoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">+</button>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggleBtn"
+          title="تغییر تم روشن / تیره"
+          aria-label="تغییر تم روشن / تیره"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+        </button>
+
         <button class="print-button" id="printButton" type="button" title="چاپ تقویم" aria-label="چاپ تقویم">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9V3h12v6" />
@@ -33,12 +98,33 @@
       </div>
     </header>
 
+    <div class="stage-hint" aria-hidden="true">
+      برای خواندن کامل مناسبت‌ها، روی هر روز کلیک کنید · <span id="todayLabel"></span>
+    </div>
+
     <main class="stage" id="stage">
-      <div class="sheet-wrap" id="sheetWrap">
-        <section class="sheet" id="calendarSheet" aria-label="تقویم سالانه ۱۴۰۵">
-          <section class="calendar-shell" id="calendarGrid"></section>
-        </section>
+      <div class="paper-mat" id="paperMat">
+        <div class="sheet-wrap" id="sheetWrap">
+          <section class="sheet" id="calendarSheet" aria-label="تقویم سالانه ۱۴۰۵">
+            <section class="calendar-shell" id="calendarGrid"></section>
+          </section>
+        </div>
       </div>
     </main>
+
+    <!-- Screen-only Day Detail Modal for reading dense occasions cleanly -->
+    <div class="day-modal-backdrop" id="dayModal" hidden>
+      <div class="day-modal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
+        <div class="day-modal-head">
+          <div>
+            <h2 id="dayModalTitle"></h2>
+            <p id="dayModalSub"></p>
+          </div>
+          <button type="button" class="day-modal-close" id="dayModalClose" aria-label="بستن">×</button>
+        </div>
+        <div class="day-modal-badges" id="dayModalBadges"></div>
+        <ul class="day-modal-events" id="dayModalEvents"></ul>
+      </div>
+    </div>
   </body>
 </html>

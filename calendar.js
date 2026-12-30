@@ -24,18 +24,49 @@ const seasons = [
   { name: "WINTER", fa: "زمستان", startMonth: 10, color: "#3568A8" },
 ];
 
+const PAPER_SIZES = {
+  poster: { w: 930, h: 500, label: "930×500 mm" },
+  a1: { w: 841, h: 594, label: "841×594 mm" },
+  a2: { w: 594, h: 420, label: "594×420 mm" },
+  a3: { w: 420, h: 297, label: "420×297 mm" },
+};
+
+const THEME_STORAGE_KEY = "phicloud_theme";
+
+let zoomMultiplier = 1;
+let currentTodayKey = "";
+
 function toFa(value) {
   return String(value).replace(/[0-9]/g, (digit) => persianDigits[Number(digit)]);
 }
 
+function toLatinDigits(str) {
+  return String(str).replace(/[۰-۹]/g, (d) => String(persianDigits.indexOf(d)));
+}
+
+function detectTodaySolarKey() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    }).formatToParts(new Date());
+    const y = toLatinDigits(parts.find((p) => p.type === "year")?.value || "");
+    const m = toLatinDigits(parts.find((p) => p.type === "month")?.value || "");
+    const d = toLatinDigits(parts.find((p) => p.type === "day")?.value || "");
+    if (y && m && d) {
+      return `${Number(y)}-${Number(m)}-${Number(d)}`;
+    }
+  } catch {
+    // Fallback ignored
+  }
+  return "";
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
-  if (className) {
-    node.className = className;
-  }
-  if (text !== undefined) {
-    node.textContent = text;
-  }
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
   return node;
 }
 
@@ -60,12 +91,9 @@ function groupDaysByMonth(days) {
   const groups = new Map();
   for (const day of days) {
     const monthNumber = Number(day.solar.month);
-    if (!groups.has(monthNumber)) {
-      groups.set(monthNumber, []);
-    }
+    if (!groups.has(monthNumber)) groups.set(monthNumber, []);
     groups.get(monthNumber).push(day);
   }
-
   for (const monthDays of groups.values()) {
     monthDays.sort((a, b) => Number(a.solar.day) - Number(b.solar.day));
   }
@@ -74,39 +102,75 @@ function groupDaysByMonth(days) {
 
 function rangeLabel(values) {
   const unique = [...new Set(values.filter(Boolean))];
-  if (unique.length <= 1) {
-    return unique[0] || "";
-  }
+  if (unique.length <= 1) return unique[0] || "";
   return `${unique[0]} — ${unique[unique.length - 1]}`;
 }
 
-function renderDayCell(day) {
-  const classes = ["day-cell"];
-  if (day.is_friday) {
-    classes.push("friday");
+function openDayModal(day, isToday) {
+  const backdrop = document.getElementById("dayModal");
+  const title = document.getElementById("dayModalTitle");
+  const sub = document.getElementById("dayModalSub");
+  const badges = document.getElementById("dayModalBadges");
+  const eventsList = document.getElementById("dayModalEvents");
+  if (!backdrop || !title || !sub || !badges || !eventsList) return;
+
+  title.textContent = `${day.weekday.name}، ${toFa(day.solar.day)} ${day.solar.month_name} ${toFa(day.solar.year)}`;
+  sub.textContent = `${toFa(day.hijri.day)} ${day.hijri.month_name} ${toFa(day.hijri.year)}  ·  ${day.gregorian.day} ${gregorianMonths[day.gregorian.month]} ${day.gregorian.year}`;
+
+  badges.textContent = "";
+  if (isToday) {
+    badges.append(element("span", "day-modal-badge is-today", "امروز"));
   }
   if (day.is_holiday) {
-    classes.push("holiday");
+    badges.append(element("span", "day-modal-badge is-holiday", "تعطیل رسمی"));
+  } else if (day.is_friday) {
+    badges.append(element("span", "day-modal-badge is-holiday", "تعطیل (جمعه)"));
   }
 
+  eventsList.textContent = "";
+  const allEvents = Array.isArray(day.display_events) ? day.display_events : [];
+  if (allEvents.length === 0) {
+    eventsList.append(element("li", "", "مناسبت خاصی برای این روز ثبت نشده است."));
+  } else {
+    for (const ev of allEvents) {
+      eventsList.append(element("li", "", ev));
+    }
+  }
+
+  backdrop.hidden = false;
+  document.getElementById("dayModalClose")?.focus();
+}
+
+function closeDayModal() {
+  const backdrop = document.getElementById("dayModal");
+  if (backdrop) backdrop.hidden = true;
+}
+
+function renderDayCell(day) {
+  const key = `${Number(day.solar.year)}-${Number(day.solar.month)}-${Number(day.solar.day)}`;
+  const isToday = Boolean(currentTodayKey && key === currentTodayKey);
+
+  const classes = ["day-cell"];
+  if (day.is_friday) classes.push("friday");
+  if (day.is_holiday) classes.push("holiday");
+  if (isToday) classes.push("is-today");
+
   const cell = element("article", classes.join(" "));
-  cell.setAttribute("aria-label", day.solar.label);
+  cell.setAttribute("role", "button");
+  cell.setAttribute("tabindex", "0");
+  cell.setAttribute("aria-label", `${day.solar.label}${isToday ? " (امروز)" : ""}`);
+  if (isToday) {
+    const label = document.getElementById("todayLabel");
+    if (label) label.textContent = `امروز: ${toFa(day.solar.day)} ${day.solar.month_name} ${toFa(day.solar.year)}`;
+  }
 
   const solarRow = element("div", "solar-row");
   const dayCalendarDates = element("div", "day-calendar-dates");
   dayCalendarDates.append(element("span", "weekday-full", day.weekday.name));
 
   const dateStack = element("div", "date-stack");
-  dateStack.append(
-    element("span", "hijri-date", `${toFa(day.hijri.day)} ${day.hijri.month_name}`),
-  );
-  dateStack.append(
-    element(
-      "span",
-      "gregorian-date",
-      `${day.gregorian.day} ${gregorianMonths[day.gregorian.month]}`,
-    ),
-  );
+  dateStack.append(element("span", "hijri-date", `${toFa(day.hijri.day)} ${day.hijri.month_name}`));
+  dateStack.append(element("span", "gregorian-date", `${day.gregorian.day} ${gregorianMonths[day.gregorian.month]}`));
   dayCalendarDates.append(dateStack);
 
   const dayIdentity = element("div", "day-identity");
@@ -115,9 +179,7 @@ function renderDayCell(day) {
   if (day.is_holiday) {
     dayIdentity.append(element("span", "holiday-badge", "تعطیل رسمی"));
   } else if (day.is_friday) {
-    dayIdentity.append(
-      element("span", "holiday-badge friday-holiday-badge", "تعطیل"),
-    );
+    dayIdentity.append(element("span", "holiday-badge friday-holiday-badge", "تعطیل"));
   }
   solarRow.append(dayCalendarDates, dayIdentity);
 
@@ -127,21 +189,22 @@ function renderDayCell(day) {
   }
 
   cell.append(solarRow, eventBox);
+  cell.addEventListener("click", () => openDayModal(day, isToday));
+  cell.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      openDayModal(day, isToday);
+    }
+  });
 
   return cell;
 }
 
 function renderBlankCell(slotNumber, month) {
   const classes = ["day-cell", "blank", `blank-slot-${slotNumber}`];
-  if (month.number >= 7) {
-    classes.push("merged-blank");
-  }
-  if (month.number === 7 && slotNumber === 31) {
-    classes.push("merged-start");
-  }
-  if (month.number === 12) {
-    classes.push("merged-end");
-  }
+  if (month.number >= 7) classes.push("merged-blank");
+  if (month.number === 7 && slotNumber === 31) classes.push("merged-start");
+  if (month.number === 12) classes.push("merged-end");
   const cell = element("div", classes.join(" "));
   cell.setAttribute("aria-label", `روز ${toFa(slotNumber)} ندارد`);
   return cell;
@@ -156,19 +219,19 @@ function renderMonthPanel(month, monthDays) {
   title.append(element("span", "month-latin", month.latin));
 
   const details = element("div", "month-details");
-  const gregorianRange = rangeLabel(
-    monthDays.map((day) => gregorianMonths[day.gregorian.month]),
-  );
+  const gregorianRange = rangeLabel(monthDays.map((day) => gregorianMonths[day.gregorian.month]));
   const hijriRange = rangeLabel(monthDays.map((day) => day.hijri.month_name));
+
   const gregorianLine = element("span", "month-calendar-range gregorian-range");
   gregorianLine.setAttribute("aria-label", `ماه‌های میلادی: ${gregorianRange}`);
   gregorianLine.append(element("span", "", gregorianRange));
+
   const hijriLine = element("span", "month-calendar-range hijri-range");
   hijriLine.setAttribute("aria-label", `ماه‌های قمری: ${hijriRange}`);
   hijriLine.append(element("span", "", hijriRange));
+
   details.append(gregorianLine, hijriLine);
   panel.append(title, details);
-
   return panel;
 }
 
@@ -242,60 +305,137 @@ function renderCalendar(data) {
 }
 
 function updatePrintSize(size) {
-  document.body.dataset.printSize = size;
-  updatePrintPageStyle(size);
+  const safe = PAPER_SIZES[size] ? size : "poster";
+  document.body.dataset.printSize = safe;
+  updatePrintPageStyle(safe);
+  const dim = document.getElementById("sizeDim");
+  if (dim) dim.textContent = PAPER_SIZES[safe].label;
+
   for (const option of document.querySelectorAll(".size-option")) {
-    const active = option.dataset.printSize === size;
+    const active = option.dataset.printSize === safe;
     option.classList.toggle("is-active", active);
     option.setAttribute("aria-pressed", String(active));
   }
 }
 
 function updatePrintPageStyle(size) {
-  const pageSizes = {
-    poster: "930mm 500mm",
-    a1: "841mm 594mm",
-    a2: "594mm 420mm",
-    a3: "420mm 297mm",
-  };
-  const pageSize = pageSizes[size] || pageSizes.poster;
+  const meta = PAPER_SIZES[size] || PAPER_SIZES.poster;
   let style = document.getElementById("dynamicPrintPage");
   if (!style) {
     style = document.createElement("style");
     style.id = "dynamicPrintPage";
     document.head.append(style);
   }
-  style.textContent = `@page { size: ${pageSize}; margin: 0; }`;
+  style.textContent = `@page { size: ${meta.w}mm ${meta.h}mm; margin: 0; }`;
+}
+
+function applyTheme(theme) {
+  const safe = theme === "light" ? "light" : "dark";
+  document.body.dataset.uiTheme = safe;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", safe === "light" ? "#eef2f6" : "#080b12");
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, safe);
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 function fitSheet() {
   const stage = document.getElementById("stage");
+  const paperMat = document.getElementById("paperMat");
   const wrap = document.getElementById("sheetWrap");
   const sheet = document.getElementById("calendarSheet");
-  if (!stage || !wrap || !sheet || window.matchMedia("print").matches) {
+  if (!stage || !paperMat || !wrap || !sheet || window.matchMedia("print").matches) {
     return;
   }
 
-  const availableWidth = Math.max(320, stage.clientWidth - 8);
-  const scale = Math.min(1, availableWidth / sheet.offsetWidth);
+  const cs = window.getComputedStyle(stage);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const availableWidth = Math.max(260, stage.clientWidth - padX - 4);
+
+  const sizeKey = document.body.dataset.printSize || "poster";
+  const paper = PAPER_SIZES[sizeKey] || PAPER_SIZES.poster;
+  const aspect = paper.h / paper.w;
+
+  const baseSheetW = sheet.offsetWidth || 3515;
+  const baseSheetH = sheet.offsetHeight || 1890;
+
+  // Base fit so the poster (or ISO paper mat) sits cleanly centered with symmetric margins
+  const fitScale = Math.min(1, availableWidth / baseSheetW);
+  const scale = fitScale * zoomMultiplier;
+
+  const scaledSheetW = Math.round(baseSheetW * scale);
+  const scaledSheetH = Math.round(baseSheetH * scale);
+
   document.documentElement.style.setProperty("--sheet-scale", String(scale));
-  wrap.style.width = `${sheet.offsetWidth * scale}px`;
-  wrap.style.height = `${sheet.offsetHeight * scale}px`;
+  wrap.style.width = `${scaledSheetW}px`;
+  wrap.style.height = `${scaledSheetH}px`;
+
+  if (sizeKey === "poster") {
+    paperMat.style.width = `${scaledSheetW}px`;
+    paperMat.style.height = `${scaledSheetH}px`;
+  } else {
+    // Preview true ISO paper aspect ratio framing the scaled calendar
+    const matW = scaledSheetW;
+    const matH = Math.max(scaledSheetH, Math.round(matW * aspect));
+    paperMat.style.width = `${matW}px`;
+    paperMat.style.height = `${matH}px`;
+  }
+}
+
+function readInitialTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return "dark";
 }
 
 async function init() {
+  applyTheme(readInitialTheme());
+  currentTodayKey = detectTodaySolarKey();
+
   const data = await loadCalendarData();
   renderCalendar(data);
-  updatePrintPageStyle(document.body.dataset.printSize || "poster");
+  updatePrintSize(document.body.dataset.printSize || "poster");
   fitSheet();
 
   document.getElementById("printButton").addEventListener("click", () => window.print());
+  document.getElementById("themeToggleBtn").addEventListener("click", () => {
+    applyTheme(document.body.dataset.uiTheme === "dark" ? "light" : "dark");
+  });
+
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    zoomMultiplier = Math.min(2.6, Number((zoomMultiplier + 0.25).toFixed(2)));
+    fitSheet();
+  });
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    zoomMultiplier = Math.max(0.75, Number((zoomMultiplier - 0.25).toFixed(2)));
+    fitSheet();
+  });
+  document.getElementById("zoomFitBtn").addEventListener("click", () => {
+    zoomMultiplier = 1;
+    fitSheet();
+  });
+
   for (const option of document.querySelectorAll(".size-option")) {
     option.addEventListener("click", () => {
       updatePrintSize(option.dataset.printSize);
       fitSheet();
     });
   }
+
+  document.getElementById("dayModalClose").addEventListener("click", closeDayModal);
+  document.getElementById("dayModal").addEventListener("click", (e) => {
+    if (e.target.id === "dayModal") closeDayModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDayModal();
+  });
+
   window.addEventListener("resize", fitSheet);
   window.addEventListener("load", fitSheet);
 }
