@@ -192,7 +192,7 @@ function renderMergedBrand(calendarGrid) {
   const brand = element("aside", "merged-brand");
   brand.setAttribute(
     "aria-label",
-    "تقویم ۱۴۰۵ هجری شمسی، ۲۰۲۶ تا ۲۰۲۷ میلادی، ۱۴۴۷ تا ۱۴۴۸ هجری قمری، c.notesofmyroad.ir",
+    "تقویم ۱۴۰۵ هجری شمسی، ۲۰۲۶ تا ۲۰۲۷ میلادی، ۱۴۴۷ تا ۱۴۴۸ هجری قمری، c.phicloud.ir",
   );
 
   const years = element("div", "brand-years");
@@ -203,13 +203,13 @@ function renderMergedBrand(calendarGrid) {
   );
 
   const siteName = element("span", "site-word");
-  for (const letter of "C.NOTESOFMYROAD.IR") {
+  for (const letter of "C.PHICLOUD.IR") {
     siteName.append(element("span", "site-letter", letter));
   }
 
   const qr = element("img", "site-qr");
-  qr.src = "./qr-notesofmyroad.svg";
-  qr.alt = "QR c.notesofmyroad.ir";
+  qr.src = "./qr-phicloud.svg";
+  qr.alt = "QR c.phicloud.ir";
   brand.append(years, siteName, qr);
   calendarGrid.append(brand);
 }

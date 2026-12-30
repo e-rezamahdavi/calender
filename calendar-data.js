@@ -28,7 +28,7 @@ window.CALENDAR_1405_DATA = {
       "A3 landscape"
     ],
     "color_print": true,
-    "site": "c.notesofmyroad.ir",
+    "site": "c.phicloud.ir",
     "gregorian_display": "D Month",
     "hijri_display": "D Month",
     "empty_cell_use": "merged_colored_note_area_for_short_months",
