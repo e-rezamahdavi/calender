@@ -1172,6 +1172,10 @@ body[data-ui-theme="light"] .sync-pill {
   gap: 5px;
 }
 
+.hint-legend[hidden] {
+  display: none;
+}
+
 .leg-dot {
   border-radius: 9999px;
   display: inline-block;
