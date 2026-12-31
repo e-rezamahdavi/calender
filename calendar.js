@@ -32,6 +32,23 @@ const POSTER_THEMES = {
   warm: { label: "گرم و مینیمال" },
 };
 
+const POSTER_FONTS = {
+  vazirmatn: { label: "وزیرمتن" },
+  plex: { label: "IBM Plex" },
+  naskh: { label: "نوتو نسخ" },
+  kufi: { label: "نوتو کوفی" },
+  amiri: { label: "امیری" },
+};
+
+const POSTER_LAYOUTS = {
+  "classic-grid": { label: "کلاسیک ۳۱ستونه", domMode: "grid", baseW: 930, baseH: 500, cellW: 25.87, cellH: 39.2 },
+  "swiss-clean": { label: "سوئیسی چاپ‌محور", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
+  "monthly-cards": { label: "کارت‌های ۱۲ ماه", domMode: "cards", baseW: 930, baseH: 650, cellW: 30.8, cellH: 20.3 },
+  "annual-table": { label: "ماتریس یادداشت", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
+};
+
+const WEEKDAY_NAMES = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+
 const PAPER_SIZES = {
   poster: { w: 930, h: 500, label: "930×500 mm" },
   xl: { w: 1200, h: 650, label: "1200×650 mm" },
@@ -43,16 +60,17 @@ const PAPER_SIZES = {
   a4: { w: 297, h: 210, label: "297×210 mm" },
 };
 
-const BASE_POSTER_W_MM = 930;
-const BASE_POSTER_H_MM = 500;
-
 const STORAGE_UI_THEME = "phicloud_theme";
 const STORAGE_POSTER_THEME = "phi_calendar.v1.poster_theme";
+const STORAGE_POSTER_FONT = "phi_calendar.v1.poster_font";
+const STORAGE_POSTER_LAYOUT = "phi_calendar.v1.poster_layout";
 const STORAGE_PRINT_SIZE = "phi_calendar.v1.print_size";
 const STORAGE_PRINT_OPTS = "phi_calendar.v1.print_opts";
 
 let zoomMultiplier = 1;
 let currentTodayKey = "";
+let cachedCalendarData = null;
+let renderedDomMode = "";
 let calendarDaysByKey = new Map();
 let dayCellElements = new Map();
 let selectedDay = null;
@@ -177,6 +195,127 @@ function applyPosterTheme(themeKey, persist = true) {
   if (persist) {
     writeLocal(STORAGE_POSTER_THEME, safe);
   }
+  updateQualityAdvisor();
+}
+
+function applyPosterFont(fontKey, persist = true) {
+  const safe = POSTER_FONTS[fontKey] ? fontKey : "vazirmatn";
+  document.body.dataset.posterFont = safe;
+
+  const badge = document.getElementById("activeFontBadge");
+  if (badge) badge.textContent = POSTER_FONTS[safe].label;
+
+  for (const btn of document.querySelectorAll("[data-poster-font]")) {
+    const active = btn.dataset.posterFont === safe;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+
+  if (persist) writeLocal(STORAGE_POSTER_FONT, safe);
+  updateQualityAdvisor();
+  fitSheet();
+}
+
+function applyPosterLayout(layoutKey, persist = true) {
+  const safe = POSTER_LAYOUTS[layoutKey] ? layoutKey : "classic-grid";
+  const layout = POSTER_LAYOUTS[safe];
+  document.body.dataset.posterLayout = safe;
+  document.documentElement.style.setProperty("--base-sheet-w", `${layout.baseW}mm`);
+  document.documentElement.style.setProperty("--base-sheet-h", `${layout.baseH}mm`);
+
+  const badge = document.getElementById("activeLayoutBadge");
+  if (badge) badge.textContent = layout.label;
+
+  for (const btn of document.querySelectorAll("[data-poster-layout]")) {
+    const active = btn.dataset.posterLayout === safe;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+
+  if (cachedCalendarData && renderedDomMode !== layout.domMode) {
+    renderCalendar(cachedCalendarData);
+    refreshPosterIndicators();
+  }
+
+  if (persist) writeLocal(STORAGE_POSTER_LAYOUT, safe);
+  updatePrintPageStyle(document.body.dataset.printSize || "poster");
+  updateQualityAdvisor();
+  fitSheet();
+}
+
+function updateQualityAdvisor() {
+  const box = document.getElementById("printQualityAdvisor");
+  const titleEl = document.getElementById("advTitle");
+  const metricsEl = document.getElementById("advMetrics");
+  const descEl = document.getElementById("advDesc");
+  const fixBtn = document.getElementById("advQuickFixBtn");
+  if (!box || !titleEl || !metricsEl || !descEl || !fixBtn) return;
+
+  const sizeKey = document.body.dataset.printSize || "poster";
+  const layoutKey = document.body.dataset.posterLayout || "classic-grid";
+  const fontKey = document.body.dataset.posterFont || "vazirmatn";
+  const paper = PAPER_SIZES[sizeKey] || PAPER_SIZES.poster;
+  const layout = POSTER_LAYOUTS[layoutKey] || POSTER_LAYOUTS["classic-grid"];
+
+  const marginMm = printOpts.cropMarks ? 12 : 0;
+  const usableW = Math.max(100, paper.w - marginMm * 2);
+  const usableH = Math.max(100, paper.h - marginMm * 2);
+  const scale = Math.min(usableW / layout.baseW, usableH / layout.baseH);
+  const cellW = layout.cellW * scale;
+  const cellH = layout.cellH * scale;
+  const fillPct = Math.round(((layout.baseW * scale * layout.baseH * scale) / (paper.w * paper.h)) * 100);
+
+  metricsEl.textContent = `${cellW.toFixed(1)}×${cellH.toFixed(1)} mm · ${fillPct}%`;
+  fixBtn.hidden = true;
+  fixBtn.onclick = null;
+
+  if (layoutKey === "monthly-cards") {
+    if (cellW >= 13) {
+      box.dataset.level = "good";
+      titleEl.textContent = "وضوح عالی و پرکردن کامل کاغذ";
+      descEl.textContent = `ابعاد هر خانه روز ${cellW.toFixed(1)}×${cellH.toFixed(1)} میلی‌متر است. این طرح برای چاپ سیاه‌وسفید و خواندن از فاصله بسیار تیز و کم‌مصرف است.`;
+    } else if (cellW >= 9.2) {
+      box.dataset.level = "good";
+      titleEl.textContent = "بهترین انتخاب برای چاپ اقتصادی A4";
+      descEl.textContent = `چیدمان ۴×۳ نزدیک به ${fillPct}% کاغذ را پر می‌کند و اعداد بسیار خواناتر از جدول ۳۱ستونه چاپ می‌شوند.${fontKey !== "plex" ? " فونت IBM Plex وضوح لیزری را بیشتر می‌کند." : ""}`;
+      if (fontKey !== "plex") {
+        fixBtn.hidden = false;
+        fixBtn.textContent = "تغییر فونت به IBM Plex (تیزتر)";
+        fixBtn.onclick = () => applyPosterFont("plex", true);
+      }
+    } else {
+      box.dataset.level = "ok";
+      titleEl.textContent = "قابل خواندن از نزدیک";
+      descEl.textContent = "برای وضوح بهتر، فونت IBM Plex و گزینه تقویت کنتراست را روشن کنید.";
+    }
+    return;
+  }
+
+  // 31-column layouts
+  if (cellW >= 18) {
+    box.dataset.level = "good";
+    titleEl.textContent = "کیفیت چاپ دیواری عالی";
+    descEl.textContent = `هر روز ${cellW.toFixed(1)} میلی‌متر عرض دارد؛ مناسبت‌ها و تاریخ‌های قمری و میلادی کاملاً برداری و خوانا چاپ می‌شوند.`;
+  } else if (cellW >= 12.2) {
+    box.dataset.level = "ok";
+    titleEl.textContent = "مناسب چاپ متوسط (A3 / A2)";
+    descEl.textContent =
+      layoutKey === "annual-table"
+        ? "چون متن مناسبت‌های ریز پنهان است، جدول و اعداد برای نوشتن و دیدن روی A3/A2 کاملاً تمیز هستند."
+        : "متون مناسبت‌ها روی A3/A2 ریز می‌شوند. برای چاپ سیاه‌وسفید کم‌مصرف، فونت IBM Plex یا طرح کارت‌های ۱۲ ماه خواناتر است.";
+    if (layoutKey !== "annual-table") {
+      fixBtn.hidden = false;
+      fixBtn.textContent = "تغییر به کارت‌های ۱۲ ماه (بسیار خواناتر)";
+      fixBtn.onclick = () => applyPosterLayout("monthly-cards", true);
+    }
+  } else {
+    box.dataset.level = "warn";
+    titleEl.textContent = "هشدار: متن‌های جدول ۳۱ستونه در A4 ریز می‌شوند";
+    descEl.textContent = `در این ابعاد عرض هر روز تنها ${cellW.toFixed(1)} میلی‌متر است. برای حفظ کیفیت چاپ ارزان A4، از «کارت‌های ۱۲ ماه» استفاده کنید.`;
+    fixBtn.hidden = false;
+    fixBtn.textContent = "تغییر سریع به کارت‌های ۱۲ ماه";
+    fixBtn.onclick = () => applyPosterLayout("monthly-cards", true);
+  }
 }
 
 function applyPrintOptions() {
@@ -218,12 +357,16 @@ function updatePrintSize(size, persist = true) {
 
 function updatePrintPageStyle(size) {
   const meta = PAPER_SIZES[size] || PAPER_SIZES.poster;
+  const layoutKey = document.body.dataset.posterLayout || "classic-grid";
+  const layout = POSTER_LAYOUTS[layoutKey] || POSTER_LAYOUTS["classic-grid"];
   // Reserve subtle bleed margin when crop marks are active so trim lines are never cut off
   const marginMm = printOpts.cropMarks ? 12 : 0;
   const usableW = Math.max(100, meta.w - marginMm * 2);
   const usableH = Math.max(100, meta.h - marginMm * 2);
-  const scale = Math.min(usableW / BASE_POSTER_W_MM, usableH / BASE_POSTER_H_MM);
+  const scale = Math.min(usableW / layout.baseW, usableH / layout.baseH);
 
+  document.documentElement.style.setProperty("--base-sheet-w", `${layout.baseW}mm`);
+  document.documentElement.style.setProperty("--base-sheet-h", `${layout.baseH}mm`);
   document.documentElement.style.setProperty("--print-page-width", `${meta.w}mm`);
   document.documentElement.style.setProperty("--print-page-height", `${meta.h}mm`);
   document.documentElement.style.setProperty("--print-scale", scale.toFixed(5));
@@ -235,6 +378,7 @@ function updatePrintPageStyle(size) {
     document.head.append(style);
   }
   style.textContent = `@page { size: ${meta.w}mm ${meta.h}mm; margin: 0; }`;
+  updateQualityAdvisor();
 }
 
 function applyUiTheme(theme) {
@@ -291,7 +435,11 @@ function fitSheet() {
   wrap.style.width = `${scaledSheetW}px`;
   wrap.style.height = `${scaledSheetH}px`;
 
-  if (sizeKey === "poster" && !printOpts.cropMarks) {
+  const layoutKey = document.body.dataset.posterLayout || "classic-grid";
+  const layout = POSTER_LAYOUTS[layoutKey] || POSTER_LAYOUTS["classic-grid"];
+  const isNativeMatch = Math.abs(paper.w / paper.h - layout.baseW / layout.baseH) < 0.03;
+
+  if (isNativeMatch && !printOpts.cropMarks) {
     paperMat.style.width = `${scaledSheetW}px`;
     paperMat.style.height = `${scaledSheetH}px`;
   } else {
@@ -797,14 +945,154 @@ function renderMergedBrand(calendarGrid) {
   calendarGrid.append(brand);
 }
 
-function renderCalendar(data) {
-  const calendarGrid = document.getElementById("calendarGrid");
-  const dayColumns = Number(data.layout.day_columns);
-  calendarDaysByKey.clear();
-  dayCellElements.clear();
-
+function renderMonthlyCards(calendarGrid, data) {
   const groupedDays = groupDaysByMonth(data.days);
-  calendarGrid.textContent = "";
+
+  // Top poster header strip with year meta, seasons, domain & crisp QR
+  const header = element("header", "mc-header");
+  const headRight = element("div", "mc-header-right");
+  headRight.append(element("strong", "mc-main-title", "تقویم سال ۱۴۰۵ هجری خورشیدی"));
+  const sub = element("div", "mc-main-sub");
+  sub.append(element("span", "", "۱۴۴۷–۱۴۴۸ قمری"), element("span", "", "·"), element("span", "", "2026–2027 Gregorian"));
+  headRight.append(sub);
+
+  const pills = element("div", "mc-season-pills");
+  for (const s of seasons) {
+    const pill = element("span", "mc-season-pill");
+    const dot = element("i");
+    dot.style.background = s.color;
+    pill.append(dot, document.createTextNode(s.fa));
+    pills.append(pill);
+  }
+
+  const brand = element("div", "mc-header-brand");
+  const brandCopy = element("div", "mc-brand-copy");
+  brandCopy.append(element("strong", "", "C.PHICLOUD.IR"), element("span", "", "φCalendar · Vector Print"));
+  const qr = element("img", "mc-qr");
+  qr.src = "./qr-phicloud.svg";
+  qr.alt = "QR c.phicloud.ir";
+  brand.append(brandCopy, qr);
+
+  header.append(headRight, pills, brand);
+
+  const grid = element("div", "mc-grid");
+
+  for (const month of data.months) {
+    const monthNum = Number(month.number);
+    const seasonIndex = Math.ceil(monthNum / 3);
+    const monthDays = groupedDays.get(monthNum) || [];
+
+    const card = element("article", "mc-card");
+    card.dataset.season = String(seasonIndex);
+    card.style.setProperty("--month-color", month.color);
+
+    const cardHead = element("div", "mc-card-head");
+    const headMain = element("div", "mc-card-head-main");
+    headMain.append(
+      element("span", "mc-month-num", toFa(String(monthNum).padStart(2, "0"))),
+      element("strong", "mc-month-name", month.name),
+    );
+    const headMeta = element("div", "mc-month-meta");
+    headMeta.append(
+      element("span", "", rangeLabel(monthDays.map((d) => gregorianMonths[d.gregorian.month]))),
+      element("span", "", rangeLabel(monthDays.map((d) => d.hijri.month_name))),
+    );
+    cardHead.append(headMain, headMeta);
+
+    const wdRow = element("div", "mc-weekdays");
+    WEEKDAY_NAMES.forEach((name, idx) => {
+      wdRow.append(element("span", `mc-wd${idx === 6 ? " is-fri" : ""}`, name));
+    });
+
+    const daysGrid = element("div", "mc-days");
+    const firstWd = monthDays.length > 0 ? Number(monthDays[0].weekday.index) : 0;
+
+    for (let pad = 0; pad < firstWd; pad += 1) {
+      daysGrid.append(element("div", "mc-day is-empty"));
+    }
+
+    for (const day of monthDays) {
+      const key = `${Number(day.solar.year)}-${Number(day.solar.month)}-${Number(day.solar.day)}`;
+      const isToday = Boolean(currentTodayKey && key === currentTodayKey);
+      calendarDaysByKey.set(key, day);
+
+      const cls = ["mc-day"];
+      if (day.is_friday) cls.push("friday");
+      if (day.is_holiday) cls.push("holiday");
+      if (isToday) cls.push("is-today");
+
+      const cell = element("div", cls.join(" "));
+      cell.setAttribute("role", "button");
+      cell.setAttribute("tabindex", "0");
+      cell.setAttribute("aria-label", `${day.solar.label}${isToday ? " (امروز)" : ""}`);
+      if (isToday) {
+        const label = document.getElementById("todayLabel");
+        if (label) label.textContent = `امروز: ${toFa(day.solar.day)} ${day.solar.month_name} ${toFa(day.solar.year)}`;
+      }
+
+      const top = element("div", "mc-day-top");
+      top.append(element("span", "mc-solar", toFa(day.solar.day)));
+      if (Array.isArray(day.display_events) && day.display_events.length > 0) {
+        top.append(element("i", "mc-ev-dot"));
+      }
+
+      const subRow = element("div", "mc-day-sub");
+      subRow.append(
+        element("span", "mc-sub-h", toFa(day.hijri.day)),
+        element("span", "mc-sub-g", String(day.gregorian.day)),
+      );
+
+      cell.append(top, subRow);
+      cell.addEventListener("click", () => openDayModal(day, isToday));
+      cell.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDayModal(day, isToday);
+        }
+      });
+
+      dayCellElements.set(key, cell);
+      daysGrid.append(cell);
+    }
+
+    const totalCells = firstWd + monthDays.length;
+    for (let pad = totalCells; pad < 42; pad += 1) {
+      daysGrid.append(element("div", "mc-day is-empty"));
+    }
+
+    // Footer: all official holidays (zero truncation), or top key occasions if 0 holidays
+    const footer = element("div", "mc-card-footer");
+    const holidays = monthDays.filter((d) => d.is_holiday);
+    const listWrap = element("div", "mc-foot-list");
+    if (holidays.length > 0) {
+      footer.append(element("span", "mc-foot-label", "تعطیلات رسمی این ماه"));
+      for (const hd of holidays) {
+        const item = element("span", "mc-foot-item is-hol");
+        const ev = (hd.display_events && hd.display_events[0]) || "تعطیل رسمی";
+        item.append(element("strong", "", `${toFa(hd.solar.day)}: `), document.createTextNode(ev));
+        listWrap.append(item);
+      }
+    } else {
+      footer.append(element("span", "mc-foot-label", "مناسبت‌های شاخص"));
+      const notable = monthDays.filter((d) => Array.isArray(d.display_events) && d.display_events.length > 0).slice(0, 5);
+      for (const nd of notable) {
+        const item = element("span", "mc-foot-item");
+        item.append(element("strong", "", `${toFa(nd.solar.day)}: `), document.createTextNode(nd.display_events[0]));
+        listWrap.append(item);
+      }
+    }
+    footer.append(listWrap);
+
+    card.append(cardHead, wdRow, daysGrid, footer);
+    grid.append(card);
+  }
+
+  calendarGrid.append(header, grid);
+}
+
+function renderAnnualGrid(calendarGrid, data) {
+  const dayColumns = Number(data.layout.day_columns);
+  const groupedDays = groupDaysByMonth(data.days);
   renderSeasonPanels(calendarGrid);
   renderMergedBrand(calendarGrid);
 
@@ -823,6 +1111,25 @@ function renderCalendar(data) {
 
     row.append(dayGrid, renderMonthPanel(month, monthDays));
     calendarGrid.append(row);
+  }
+}
+
+function renderCalendar(data) {
+  const calendarGrid = document.getElementById("calendarGrid");
+  if (!calendarGrid) return;
+  const layoutKey = document.body.dataset.posterLayout || "classic-grid";
+  const layout = POSTER_LAYOUTS[layoutKey] || POSTER_LAYOUTS["classic-grid"];
+
+  calendarDaysByKey.clear();
+  dayCellElements.clear();
+  calendarGrid.textContent = "";
+
+  if (layout.domMode === "cards") {
+    renderMonthlyCards(calendarGrid, data);
+    renderedDomMode = "cards";
+  } else {
+    renderAnnualGrid(calendarGrid, data);
+    renderedDomMode = "grid";
   }
 }
 
@@ -962,6 +1269,18 @@ function wireStudioEvents() {
     });
   }
 
+  for (const btn of document.querySelectorAll("[data-poster-font]")) {
+    btn.addEventListener("click", () => {
+      applyPosterFont(btn.dataset.posterFont, true);
+    });
+  }
+
+  for (const btn of document.querySelectorAll("[data-poster-layout]")) {
+    btn.addEventListener("click", () => {
+      applyPosterLayout(btn.dataset.posterLayout, true);
+    });
+  }
+
   for (const option of document.querySelectorAll("[data-print-size]")) {
     if (option.tagName !== "BUTTON") continue;
     option.addEventListener("click", () => {
@@ -988,11 +1307,29 @@ function wireStudioEvents() {
     window.setTimeout(() => window.print(), 80);
   });
 
-  // One-click toner-saving B&W print (preserves inkBoost + legend cleanly!)
+  // Smart one-click preset: picks bw-pro + IBM Plex + ideal layout for current paper size
+  document.getElementById("studioSmartBwBtn")?.addEventListener("click", () => {
+    const sizeKey = document.body.dataset.printSize || "poster";
+    const idealLayout = sizeKey === "a4" || sizeKey === "a3" || sizeKey === "a2" ? "monthly-cards" : "swiss-clean";
+    applyPosterTheme("bw-pro", true);
+    applyPosterFont("plex", true);
+    applyPosterLayout(idealLayout, true);
+    printOpts.inkBoost = true;
+    printOpts.printLegend = idealLayout !== "monthly-cards";
+    savePrintOpts();
+    applyPrintOptions();
+    showToast(
+      idealLayout === "monthly-cards"
+        ? "ترکیب بهینه سیاه‌وسفید (کارت‌های ۱۲ ماه + IBM Plex) فعال شد."
+        : "ترکیب بهینه سیاه‌وسفید (سوئیسی + IBM Plex) فعال شد.",
+    );
+  });
+
+  // Quick toner-saving B&W print preserving user's chosen layout & font
   document.getElementById("studioPrintBwBtn")?.addEventListener("click", () => {
     applyPosterTheme("bw-pro", true);
     printOpts.inkBoost = true;
-    printOpts.printLegend = true;
+    printOpts.printLegend = (document.body.dataset.posterLayout || "classic-grid") !== "monthly-cards";
     savePrintOpts();
     applyPrintOptions();
     closeStudioDrawer();
@@ -1004,9 +1341,12 @@ async function init() {
   applyUiTheme(readLocal(STORAGE_UI_THEME, "dark"));
   loadPrintOpts();
   applyPosterTheme(readLocal(STORAGE_POSTER_THEME, "classic"), false);
+  applyPosterFont(readLocal(STORAGE_POSTER_FONT, "vazirmatn"), false);
+  applyPosterLayout(readLocal(STORAGE_POSTER_LAYOUT, "classic-grid"), false);
   currentTodayKey = detectTodaySolarKey();
 
   const data = await loadCalendarData();
+  cachedCalendarData = data;
   renderCalendar(data);
   updatePrintSize(readLocal(STORAGE_PRINT_SIZE, "poster"), false);
   applyPrintOptions();

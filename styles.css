@@ -7,6 +7,126 @@
   font-display: swap;
 }
 
+/* Self-hosted IBM Plex Sans Arabic (ultra-crisp editorial print sans) */
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-arabic-400.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-latin-400.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-arabic-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-arabic-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("./fonts/IBMPlexSansArabic-latin-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Self-hosted Noto Naskh Arabic (classic book/editorial legibility) */
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("./fonts/NotoNaskhArabic-arabic-400-700.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("./fonts/NotoNaskhArabic-latin-400-700.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Self-hosted Noto Kufi Arabic (geometric architectural display) */
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  src: url("./fonts/NotoKufiArabic-arabic-400-900.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Noto Kufi Arabic";
+  src: url("./fonts/NotoKufiArabic-latin-400-900.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Self-hosted Amiri (classical literary calligraphy) */
+@font-face {
+  font-family: "Amiri";
+  src: url("./fonts/Amiri-arabic-400.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Amiri";
+  src: url("./fonts/Amiri-latin-400.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Amiri";
+  src: url("./fonts/Amiri-arabic-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: "Amiri";
+  src: url("./fonts/Amiri-latin-700.woff2") format("woff2");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --ink: #111719;
   --muted: #4f5a60;
@@ -37,6 +157,9 @@
   --grid-gap: 1.15mm;
   --brand-bg: #006f63;
   --calendar-frame: var(--brand-bg);
+  --base-sheet-w: 930mm;
+  --base-sheet-h: 500mm;
+  --poster-font: "Vazirmatn", "Noto Sans Arabic UI", "Noto Sans Arabic", Tahoma, sans-serif;
   --print-page-width: 930mm;
   --print-page-height: 500mm;
   --print-scale: 1;
@@ -371,6 +494,11 @@ a:focus-visible,
   font-family: inherit;
 }
 
+.spec-chip.is-meta {
+  font-family: inherit;
+  font-weight: 700;
+}
+
 .spec-chip.is-vector {
   background: rgba(8, 153, 129, 0.14);
   border-color: rgba(8, 153, 129, 0.34);
@@ -520,7 +648,7 @@ body.opt-crop-marks .crop-marks { display: block; }
   position: relative;
 }
 
-/* === 4. Print Poster Sheet (Exact Physical 930×500mm Vector Base) === */
+/* === 4. Print Poster Sheet (Exact Physical Vector Base) === */
 .sheet {
   background: var(--paper);
   border: 0.32mm solid var(--line-strong);
@@ -528,15 +656,38 @@ body.opt-crop-marks .crop-marks { display: block; }
   direction: rtl;
   display: flex;
   flex-direction: column;
-  height: 500mm;
+  font-family: var(--poster-font);
+  font-synthesis: none;
+  height: var(--base-sheet-h);
   padding: 8mm 8mm 8mm 10mm;
   position: absolute;
   right: 0;
   top: 0;
   transform: scale(var(--sheet-scale));
   transform-origin: top right;
-  width: 930mm;
+  width: var(--base-sheet-w);
 }
+
+/* Poster Font Options (orthogonal to all themes & layouts) */
+body[data-poster-font="vazirmatn"] { --poster-font: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif; }
+body[data-poster-font="plex"] { --poster-font: "IBM Plex Sans Arabic", "Vazirmatn", Tahoma, sans-serif; }
+body[data-poster-font="naskh"] { --poster-font: "Noto Naskh Arabic", "Vazirmatn", Tahoma, serif; }
+body[data-poster-font="kufi"] { --poster-font: "Noto Kufi Arabic", "Vazirmatn", Tahoma, sans-serif; }
+body[data-poster-font="amiri"] { --poster-font: "Amiri", "Noto Naskh Arabic", "Vazirmatn", serif; }
+
+/* Slight typographic tuning so each family prints crisp inside tight cells */
+body[data-poster-font="plex"] .day-number { letter-spacing: -0.02em; }
+body[data-poster-font="plex"] .event-text { line-height: 1.44; }
+body[data-poster-font="naskh"] .event-text { font-size: 1.54mm; line-height: 1.42; }
+body[data-poster-font="naskh"] .day-number { font-size: 6.1mm; line-height: 0.96; }
+body[data-poster-font="kufi"] .day-number { font-size: 5.25mm; }
+body[data-poster-font="kufi"] .weekday-full { font-size: 1.78mm; }
+body[data-poster-font="kufi"] .event-text { font-size: 1.32mm; line-height: 1.42; }
+body[data-poster-font="kufi"] .month-name { font-size: 6.4mm; }
+body[data-poster-font="amiri"] .day-number { font-size: 6.5mm; line-height: 0.92; }
+body[data-poster-font="amiri"] .event-text { font-size: 1.66mm; line-height: 1.4; }
+body[data-poster-font="amiri"] .weekday-full { font-size: 2.18mm; }
+body[data-poster-font="amiri"] .month-name { font-size: 7.7mm; }
 
 .calendar-shell {
   background: var(--calendar-frame);
@@ -1193,6 +1344,486 @@ body[data-poster-theme="warm"] .season-panel[aria-label="SUMMER"] { background: 
 body[data-poster-theme="warm"] .season-panel[aria-label="AUTUMN"] { background: #783c32 !important; }
 body[data-poster-theme="warm"] .season-panel[aria-label="WINTER"] { background: #415568 !important; }
 
+/* === 5B. ALTERNATIVE PRINT LAYOUTS (orthogonal to all 5 themes × 5 fonts) === */
+
+/* --- LAYOUT: SWISS CLEAN (Crisp hairline 31-col print poster) --- */
+body[data-poster-layout="swiss-clean"] {
+  --grid-gap: 0.42mm;
+  --day-column-gap: 0.36mm;
+  --day-grid-left-frame: 1.15mm;
+}
+body[data-poster-layout="swiss-clean"] .sheet {
+  border-width: 0.55mm;
+  padding: 6.5mm 6.5mm 6.5mm 8mm;
+}
+body[data-poster-layout="swiss-clean"] .month-row:first-of-type .day-grid { border-top-width: 1.1mm; }
+body[data-poster-layout="swiss-clean"] .month-row:last-of-type .day-grid { border-bottom-width: 1.1mm; }
+body[data-poster-layout="swiss-clean"] .day-cell:not(.blank) {
+  padding: 1.2mm 1.25mm 0.9mm;
+}
+body[data-poster-layout="swiss-clean"] .day-cell.friday:not(.holiday) { padding-right: 2.55mm; }
+body[data-poster-layout="swiss-clean"] .day-cell.holiday { padding-right: 3.15mm; }
+body[data-poster-layout="swiss-clean"] .solar-row {
+  align-items: flex-start;
+  gap: 1mm;
+  min-height: 11.4mm;
+}
+body[data-poster-layout="swiss-clean"] .day-number {
+  font-size: 6.5mm;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.88;
+}
+body[data-poster-layout="swiss-clean"][data-poster-font="kufi"] .day-number { font-size: 5.7mm; }
+body[data-poster-layout="swiss-clean"][data-poster-font="amiri"] .day-number { font-size: 7.1mm; }
+body[data-poster-layout="swiss-clean"] .solar-label { display: none; }
+body[data-poster-layout="swiss-clean"] .weekday-full {
+  font-size: 2.05mm;
+  letter-spacing: -0.01em;
+}
+body[data-poster-layout="swiss-clean"] .date-stack {
+  font-size: 1.48mm;
+  gap: 0.35mm;
+  margin-top: 0.55mm;
+}
+body[data-poster-layout="swiss-clean"] .event-text {
+  border-top-width: 0.28mm;
+  bottom: 0.95mm;
+  font-size: 1.56mm;
+  inset-inline: 1.25mm;
+  line-height: 1.44;
+  max-height: 16.5mm;
+  padding-top: 0.7mm;
+}
+body[data-poster-layout="swiss-clean"] .day-cell.friday:not(.holiday) .event-text { right: 2.55mm; }
+body[data-poster-layout="swiss-clean"] .day-cell.holiday .event-text { right: 3.15mm; }
+body[data-poster-layout="swiss-clean"] .month-panel {
+  align-content: space-between;
+  gap: 1.2mm;
+  justify-content: space-between;
+  padding: 2.8mm 3.4mm;
+}
+body[data-poster-layout="swiss-clean"] .month-name { font-size: 7.7mm; }
+body[data-poster-layout="swiss-clean"][data-poster-font="kufi"] .month-name { font-size: 6.6mm; }
+body[data-poster-layout="swiss-clean"] .month-latin {
+  font-size: 2.95mm;
+  letter-spacing: 0.06em;
+  opacity: 0.88;
+  text-transform: uppercase;
+}
+body[data-poster-layout="swiss-clean"] .month-calendar-range { font-size: 1.85mm; }
+body[data-poster-layout="swiss-clean"] .season-panel {
+  font-size: 4.1mm;
+  letter-spacing: 0.14em;
+}
+
+/* --- LAYOUT: ANNUAL TABLE (Pen-friendly Wall Planning Matrix) --- */
+body[data-poster-layout="annual-table"] {
+  --grid-gap: 0.42mm;
+  --day-column-gap: 0.36mm;
+  --day-grid-left-frame: 1.1mm;
+}
+body[data-poster-layout="annual-table"] .sheet {
+  border-width: 0.55mm;
+  padding: 6.5mm 6.5mm 6.5mm 8mm;
+}
+body[data-poster-layout="annual-table"] .day-cell:not(.blank):not(.friday):not(.holiday) {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 5.5mm,
+    rgba(0, 0, 0, 0.13) 5.5mm,
+    rgba(0, 0, 0, 0.13) 5.72mm
+  );
+  background-position: 0 13.5mm;
+  background-size: 100% 24mm;
+  background-repeat: no-repeat;
+}
+body[data-poster-layout="annual-table"] .day-cell:not(.blank) {
+  padding: 1.15mm 1.25mm 0.8mm;
+}
+body[data-poster-layout="annual-table"] .day-cell.friday:not(.holiday) { padding-right: 2.5mm; }
+body[data-poster-layout="annual-table"] .day-cell.holiday { padding-right: 3.1mm; }
+body[data-poster-layout="annual-table"] .solar-label { display: none; }
+body[data-poster-layout="annual-table"] .solar-row { min-height: 9.5mm; }
+body[data-poster-layout="annual-table"] .day-number { font-size: 5.5mm; font-variant-numeric: tabular-nums; }
+body[data-poster-layout="annual-table"] .date-stack { font-size: 1.3mm; gap: 0.2mm; margin-top: 0.35mm; }
+body[data-poster-layout="annual-table"] .hijri-date { display: none; }
+body[data-poster-layout="annual-table"] .day-cell:not(.holiday) .event-text { display: none; }
+body[data-poster-layout="annual-table"] .day-cell.holiday .event-text {
+  background: rgba(255, 255, 255, 0.86);
+  border-top: 0.25mm solid #000;
+  bottom: 0.7mm;
+  font-size: 1.45mm;
+  max-height: 5.8mm;
+  padding: 0.35mm 0.4mm;
+}
+body[data-poster-layout="annual-table"] .day-cell.holiday .event-line:nth-child(n+2) { display: none; }
+body[data-poster-layout="annual-table"][data-poster-theme="bw-pro"] .day-cell.holiday .event-text {
+  background: #ffffff;
+  color: #000000;
+}
+
+/* --- LAYOUT: MONTHLY CARDS 4×3 (930×650mm — ISO A4/A3/A2/A1/A0 Edge-to-Edge!) --- */
+body[data-poster-layout="monthly-cards"] {
+  --base-sheet-w: 930mm;
+  --base-sheet-h: 650mm;
+}
+body[data-poster-layout="monthly-cards"] .sheet {
+  padding: 8mm;
+}
+body[data-poster-layout="monthly-cards"] .calendar-shell {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 5.5mm;
+  overflow: visible;
+}
+
+.mc-header {
+  align-items: center;
+  border-bottom: 0.85mm solid var(--calendar-frame);
+  color: var(--ink);
+  display: flex;
+  flex-shrink: 0;
+  height: 28mm;
+  justify-content: space-between;
+  padding-bottom: 3.5mm;
+}
+.mc-header-right { display: grid; gap: 1.2mm; }
+.mc-main-title {
+  color: var(--ink);
+  font-size: 11.5mm;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+body[data-poster-font="kufi"] .mc-main-title { font-size: 9.8mm; }
+.mc-main-sub {
+  color: var(--muted);
+  display: flex;
+  font-size: 3.45mm;
+  font-weight: 700;
+  gap: 4mm;
+}
+.mc-season-pills {
+  align-items: center;
+  display: flex;
+  gap: 4mm;
+}
+.mc-season-pill {
+  align-items: center;
+  border: 0.35mm solid var(--line-strong);
+  border-radius: 9999px;
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 2.9mm;
+  font-weight: 800;
+  gap: 1.8mm;
+  padding: 1.2mm 3.6mm;
+}
+.mc-season-pill i {
+  border-radius: 9999px;
+  display: inline-block;
+  height: 3.2mm;
+  width: 3.2mm;
+}
+.mc-header-brand {
+  align-items: center;
+  display: flex;
+  gap: 4mm;
+}
+.mc-brand-copy {
+  display: grid;
+  gap: 0.7mm;
+  text-align: left;
+}
+.mc-brand-copy strong {
+  color: var(--ink);
+  font-size: 4.1mm;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.mc-brand-copy span {
+  color: var(--muted);
+  font-size: 2.65mm;
+  font-weight: 700;
+}
+.mc-qr {
+  background: #ffffff;
+  border: 0.45mm solid #000000;
+  border-radius: 1.2mm;
+  display: block;
+  height: 21mm;
+  padding: 0.9mm;
+  width: 21mm;
+}
+
+.mc-grid {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 5.5mm;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  min-height: 0;
+}
+
+.mc-card {
+  background: #ffffff;
+  border: 0.48mm solid var(--calendar-frame);
+  border-radius: 2mm;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mc-card-head {
+  align-items: center;
+  background: var(--month-color);
+  color: #ffffff;
+  display: flex;
+  flex-shrink: 0;
+  gap: 2.5mm;
+  height: 15.5mm;
+  justify-content: space-between;
+  padding: 0 3.6mm;
+}
+.mc-card-head-main {
+  align-items: baseline;
+  display: flex;
+  gap: 2.4mm;
+  min-width: 0;
+}
+.mc-month-num {
+  font-size: 4.4mm;
+  font-weight: 900;
+  opacity: 0.85;
+}
+.mc-month-name {
+  font-size: 6.4mm;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+body[data-poster-font="kufi"] .mc-month-name { font-size: 5.5mm; }
+body[data-poster-font="amiri"] .mc-month-name { font-size: 7.2mm; }
+.mc-month-meta {
+  display: grid;
+  font-size: 2.15mm;
+  font-weight: 700;
+  gap: 0.5mm;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mc-weekdays {
+  background: rgba(0, 0, 0, 0.045);
+  border-bottom: 0.35mm solid var(--calendar-frame);
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 7.6mm;
+}
+.mc-wd {
+  align-items: center;
+  color: var(--ink);
+  display: flex;
+  font-size: 2.45mm;
+  font-weight: 800;
+  justify-content: center;
+}
+.mc-wd.is-fri { color: #9e2424; }
+
+.mc-days {
+  background: #d3d9dc;
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.35mm;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  min-height: 0;
+}
+
+.mc-day {
+  background: #ffffff;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1.2mm 1.5mm 1mm;
+  position: relative;
+}
+@media screen {
+  .mc-day:not(.is-empty) { cursor: pointer; transition: filter 100ms ease; }
+  .mc-day:not(.is-empty):hover { filter: brightness(0.94); z-index: 2; }
+  .mc-day.is-today { box-shadow: inset 0 0 0 0.85mm #2cb5e8; z-index: 2; }
+}
+.mc-day.is-empty { background: #f4f6f7; }
+.mc-day.friday { background: var(--friday-bg); }
+.mc-day.holiday { background: var(--holiday-bg); }
+.mc-day.friday:not(.holiday) .mc-solar { color: #9e2424; }
+.mc-day.holiday .mc-solar { color: #7d0010; }
+.mc-day.holiday.friday { box-shadow: inset 0.9mm 0 0 #ff8c80; }
+.mc-day.holiday::before {
+  background: var(--holiday);
+  content: "";
+  height: 100%;
+  inset: 0 0 auto auto;
+  position: absolute;
+  width: 1.2mm;
+}
+
+.mc-day-top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.mc-solar {
+  font-size: 8.6mm;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 0.95;
+}
+body[data-poster-font="kufi"] .mc-solar { font-size: 7.4mm; }
+body[data-poster-font="amiri"] .mc-solar { font-size: 9.6mm; }
+.mc-ev-dot {
+  background: var(--month-color);
+  border-radius: 9999px;
+  display: inline-block;
+  flex-shrink: 0;
+  height: 1.75mm;
+  width: 1.75mm;
+}
+.mc-day.holiday .mc-ev-dot { background: var(--holiday); }
+
+.mc-day-sub {
+  align-items: baseline;
+  color: var(--muted);
+  display: flex;
+  font-size: 2.15mm;
+  font-weight: 700;
+  justify-content: space-between;
+  line-height: 1;
+  width: 100%;
+}
+.mc-sub-g { direction: ltr; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.95mm; }
+
+.mc-card-footer {
+  background: #fafafa;
+  border-top: 0.35mm solid var(--calendar-frame);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 0.9mm;
+  height: 29mm;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 2mm 3mm;
+}
+.mc-foot-label {
+  color: var(--muted);
+  font-size: 1.95mm;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.mc-foot-list {
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 2.25mm;
+  font-weight: 700;
+  gap: 0.6mm 2.6mm;
+  line-height: 1.38;
+  overflow: hidden;
+}
+.mc-foot-item strong { font-weight: 900; }
+.mc-foot-item.is-hol strong { color: #9e1111; }
+body[data-poster-font="naskh"] .mc-foot-list { font-size: 2.4mm; }
+body[data-poster-font="amiri"] .mc-foot-list { font-size: 2.55mm; line-height: 1.32; }
+body[data-poster-font="kufi"] .mc-foot-list { font-size: 1.98mm; }
+
+/* Monthly Cards × B&W Pro (Zero lost detail, massive ink savings!) */
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-card { border: 0.6mm solid #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-card-head {
+  background: #ffffff;
+  border-bottom: 0.6mm solid #000000;
+  color: #000000;
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-weekdays { background: #f3f3f3; border-bottom-color: #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-wd.is-fri { color: #000000; text-decoration: underline; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-days { background: #000000; gap: 0.35mm; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.is-empty { background: #f6f6f6; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.friday:not(.holiday) {
+  background: repeating-linear-gradient(-45deg, #ffffff 0, #ffffff 2.1mm, #dfdfdf 2.1mm, #dfdfdf 2.65mm);
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.friday:not(.holiday) .mc-solar { color: #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday {
+  background: radial-gradient(#c6c6c6 0.28mm, transparent 0.32mm) 0 0 / 2.1mm 2.1mm, #ececec;
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday::before { background: #000000; width: 1.45mm; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday.friday {
+  background: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 0.5mm, transparent 0.5mm, transparent 2.5mm), #e2e2e2;
+  box-shadow: inset 1mm 0 0 #000000;
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday .mc-solar {
+  background: #000000;
+  border-radius: 1mm;
+  color: #ffffff;
+  font-size: 7.2mm;
+  line-height: 1.05;
+  padding: 0.45mm 1.6mm;
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-ev-dot { background: #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-card-footer { background: #ffffff; border-top-color: #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-foot-item.is-hol strong { color: #000000; text-decoration: underline; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-season-pill { border: 0.45mm solid #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-season-pill i { display: none; }
+
+/* Monthly Cards × B&W Bold */
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-card-head { background: #1a1a1a !important; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-day.friday:not(.holiday) .mc-solar,
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-day.holiday .mc-solar,
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-wd.is-fri,
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-foot-item.is-hol strong { color: #000000; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-bold"] .mc-day.holiday.friday { box-shadow: inset 1mm 0 0 #000; }
+
+/* Monthly Cards × Ocean & Warm Month Header Harmonization */
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-card[data-season="1"] .mc-card-head { background: #089981; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-card[data-season="2"] .mc-card-head { background: #0284c7; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-card[data-season="3"] .mc-card-head { background: #2962ff; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-card[data-season="4"] .mc-card-head { background: #4f46e5; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-day.friday:not(.holiday) .mc-solar,
+body[data-poster-layout="monthly-cards"][data-poster-theme="ocean"] .mc-wd.is-fri { color: #075985; }
+
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card { background: #fcf7ee; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-day { background: #fcf7ee; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-day.is-empty { background: #f2e8da; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card-footer { background: #f8f1e4; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card[data-season="1"] .mc-card-head { background: #5a7d60; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card[data-season="2"] .mc-card-head { background: #c5953c; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card[data-season="3"] .mc-card-head { background: #a75842; }
+body[data-poster-layout="monthly-cards"][data-poster-theme="warm"] .mc-card[data-season="4"] .mc-card-head { background: #566e85; }
+
+/* Note lines support inside monthly cards */
+body[data-poster-layout="monthly-cards"].opt-note-lines .mc-day:not(.is-empty) {
+  background-image: linear-gradient(to bottom, transparent 0, transparent 12.2mm, rgba(0, 0, 0, 0.14) 12.2mm, rgba(0, 0, 0, 0.14) 12.5mm);
+  background-repeat: no-repeat;
+}
+
+/* Ink boost support inside monthly cards */
+body.opt-ink-boost .mc-day-sub,
+body.opt-ink-boost .mc-foot-label,
+body.opt-ink-boost .mc-foot-list,
+body.opt-ink-boost .mc-wd {
+  color: #000000 !important;
+  font-weight: 900;
+}
+
 /* --- INK BOOST MODIFIER (Deepens lines & tiny text for cheap printers!) --- */
 body.opt-ink-boost .weekday-full,
 body.opt-ink-boost .solar-label,
@@ -1294,6 +1925,150 @@ body[data-ui-theme="light"] .day-drawer {
 
 .drawer-section-head { align-items: center; display: flex; gap: 8px; justify-content: space-between; }
 .drawer-section-title { color: var(--toolbar-muted); font-size: 0.76rem; font-weight: 800; margin: 0; }
+
+/* Print Quality Advisor Box */
+.studio-advisor {
+  background: rgba(8, 153, 129, 0.12);
+  border: 1px solid rgba(8, 153, 129, 0.42);
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+  padding: 11px 13px;
+}
+.studio-advisor[data-level="ok"] {
+  background: rgba(245, 183, 0, 0.12);
+  border-color: rgba(245, 183, 0, 0.42);
+}
+.studio-advisor[data-level="warn"] {
+  background: rgba(242, 54, 69, 0.13);
+  border-color: rgba(242, 54, 69, 0.45);
+}
+body[data-ui-theme="light"] .studio-advisor[data-level="good"] { background: #ecfdf5; border-color: #6ee7b7; }
+body[data-ui-theme="light"] .studio-advisor[data-level="ok"] { background: #fffbeb; border-color: #fcd34d; }
+body[data-ui-theme="light"] .studio-advisor[data-level="warn"] { background: #fef2f2; border-color: #fca5a5; }
+.adv-head {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.adv-head strong { font-size: 0.82rem; font-weight: 800; }
+.adv-metrics {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+body[data-ui-theme="light"] .adv-metrics { background: rgba(15, 23, 42, 0.08); }
+.adv-desc { color: var(--toolbar-muted); font-size: 0.72rem; line-height: 1.5; margin: 0; }
+.adv-action-btn {
+  background: #ffffff;
+  border: 0;
+  border-radius: 8px;
+  color: #0b0f17;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 800;
+  justify-self: start;
+  padding: 6px 11px;
+}
+body[data-ui-theme="light"] .adv-action-btn { background: #0f172a; color: #ffffff; }
+.adv-action-btn[hidden] { display: none; }
+
+/* Layout Picker Cards */
+.layout-grid,
+.font-grid { display: grid; gap: 8px; }
+
+.layout-card,
+.font-card {
+  align-items: center;
+  background: var(--ctrl-bg);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 11px;
+  color: var(--toolbar-ink);
+  cursor: pointer;
+  display: flex;
+  gap: 11px;
+  padding: 9px 12px;
+  text-align: start;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.layout-card:hover,
+.font-card:hover { background: var(--ctrl-hover); }
+.layout-card.is-active,
+.font-card.is-active {
+  background: rgba(44, 181, 232, 0.12);
+  border-color: rgba(44, 181, 232, 0.65);
+}
+body[data-ui-theme="light"] .layout-card.is-active,
+body[data-ui-theme="light"] .font-card.is-active {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.lc-thumb {
+  background: #ffffff;
+  border: 1.5px solid #1e293b;
+  border-radius: 6px;
+  display: grid;
+  flex-shrink: 0;
+  gap: 2px;
+  height: 36px;
+  overflow: hidden;
+  padding: 4px;
+  width: 48px;
+}
+.lc-classic { align-content: space-between; }
+.lc-classic .lc-bar { background: linear-gradient(90deg, #e2e8f0 0 74%, #199B62 74% 90%, #0f766e 90% 100%); border-radius: 1px; height: 5px; }
+.lc-swiss { align-content: space-between; }
+.lc-swiss .lc-bar { background: linear-gradient(90deg, #f8fafc 0 78%, #111111 78% 100%); border: 0.7px solid #111111; height: 5px; }
+.lc-cards { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+.lc-cards i { background: #e2e8f0; border-top: 2.5px solid #0f172a; border-radius: 1px; }
+.lc-planner { align-content: space-between; }
+.lc-planner .lc-row { background: repeating-linear-gradient(90deg, #f1f5f9 0 7px, #94a3b8 7px 7.8px); border-bottom: 0.8px solid #334155; height: 5px; }
+
+.lc-copy,
+.fc-meta { display: grid; gap: 2px; min-width: 0; }
+.lc-copy strong,
+.fc-meta strong { align-items: center; display: inline-flex; flex-wrap: wrap; font-size: 0.82rem; font-weight: 800; gap: 6px; }
+.lc-copy em,
+.fc-meta em {
+  background: rgba(8, 153, 129, 0.2);
+  border-radius: 9999px;
+  color: #34d399;
+  font-size: 0.61rem;
+  font-style: normal;
+  font-weight: 800;
+  padding: 2px 6px;
+}
+body[data-ui-theme="light"] .lc-copy em,
+body[data-ui-theme="light"] .fc-meta em { background: #d1fae5; color: #047857; }
+.lc-copy small,
+.fc-meta small { color: var(--toolbar-muted); font-size: 0.7rem; line-height: 1.4; }
+
+/* Font Picker Cards (true live font rendering inside preview chip) */
+.font-card { align-items: stretch; flex-direction: column; gap: 5px; }
+.fc-sample {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--toolbar-border);
+  border-radius: 7px;
+  color: var(--toolbar-ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 4px 10px;
+}
+body[data-ui-theme="light"] .fc-sample { background: #ffffff; }
+.fc-vazirmatn { font-family: "Vazirmatn", sans-serif; }
+.fc-plex { font-family: "IBM Plex Sans Arabic", sans-serif; }
+.fc-naskh { font-family: "Noto Naskh Arabic", serif; }
+.fc-kufi { font-family: "Noto Kufi Arabic", sans-serif; font-size: 0.88rem; }
+.fc-amiri { font-family: "Amiri", serif; font-size: 1.08rem; }
+
+.studio-ghost-full { width: 100%; }
 
 /* Theme Picker Cards */
 .theme-grid { display: grid; gap: 8px; }
@@ -1842,6 +2617,13 @@ body[data-ui-theme="light"] .sync-alert { color: #92400e; }
     z-index: 4;
   }
 
+  body[data-poster-layout="monthly-cards"].print-planner-deadlines .planner-print-dl {
+    bottom: 4.5mm;
+    font-size: 1.65mm;
+    inset-inline: 1.4mm;
+    padding: 0.45mm 0.9mm;
+  }
+
   .stage {
     display: block;
     height: var(--print-page-height);
@@ -1870,14 +2652,14 @@ body[data-ui-theme="light"] .sync-alert { color: #92400e; }
   /* True mathematical center for any sheet (A4 -> A0 -> 100×70 -> 120×65 -> 93×50) */
   .sheet {
     border: 0.32mm solid var(--line-strong);
-    height: 500mm;
+    height: var(--base-sheet-h);
     left: 50% !important;
     position: absolute !important;
     right: auto !important;
     top: 50% !important;
     transform: translate(-50%, -50%) scale(var(--print-scale)) !important;
     transform-origin: center center !important;
-    width: 930mm;
+    width: var(--base-sheet-w);
   }
 
   body[data-print-size="poster"]:not(.opt-crop-marks) .sheet {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="φCalendar — تقویم پوستری سالانه ۱۴۰۵ هجری شمسی با ۵ تم رنگی و سیاه‌وسفید حرفه‌ای کم‌مصرف، خروجی برداری چاپ بزرگ (A4 تا A0 و 120×65) و همگام‌سازی زنده با φPlanner."
+      content="φCalendar — تقویم پوستری سالانه ۱۴۰۵ هجری شمسی با ۴ طرح چاپی، ۵ فونت خودمیزبان فارسی، ۵ تم رنگی و سیاه‌وسفید حرفه‌ای کم‌مصرف، خروجی برداری (A4 تا A0 و 120×65) و همگام‌سازی زنده با φPlanner."
     />
     <meta property="og:title" content="φCalendar — تقویم ۱۴۰۵ و استودیوی چاپ" />
     <meta
@@ -23,7 +23,7 @@
     <script src="./planner-sync.js" defer></script>
     <script src="./calendar.js" defer></script>
   </head>
-  <body data-print-size="poster" data-ui-theme="dark" data-poster-theme="classic">
+  <body data-print-size="poster" data-ui-theme="dark" data-poster-theme="classic" data-poster-font="vazirmatn" data-poster-layout="classic-grid">
     <header class="app-toolbar">
       <div class="toolbar-start">
         <div class="brand" dir="ltr">
@@ -120,6 +120,8 @@
     <div class="stage-bar">
       <div class="stage-bar-info">
         <span class="spec-chip is-theme" id="activeThemeBadge">رنگی کلاسیک</span>
+        <span class="spec-chip is-meta" id="activeLayoutBadge">کلاسیک ۳۱ستونه</span>
+        <span class="spec-chip is-meta" id="activeFontBadge">وزیرمتن</span>
         <span class="spec-chip" id="sizeDim" dir="ltr">930×500 mm</span>
         <span class="spec-chip is-vector" dir="ltr" title="تمام اجزا برداری هستند و در هر ابعادی بدون افت کیفیت چاپ می‌شوند">Vector · ∞ DPI</span>
         <span class="today-chip" id="todayLabel"></span>
@@ -189,7 +191,112 @@
         </div>
 
         <div class="studio-body">
-          <!-- 1. Theme Cards -->
+          <section class="studio-section">
+            <div class="studio-advisor" id="printQualityAdvisor" data-level="good" role="status" aria-live="polite">
+              <div class="adv-head">
+                <strong id="advTitle">کیفیت چاپ عالی</strong>
+                <span class="adv-metrics" id="advMetrics" dir="ltr">25.9×39.2 mm</span>
+              </div>
+              <p class="adv-desc" id="advDesc">در این ابعاد، تمام اعداد و مناسبت‌ها با وضوح بالا و کاملاً برداری چاپ می‌شوند.</p>
+              <button type="button" class="adv-action-btn" id="advQuickFixBtn" hidden></button>
+            </div>
+          </section>
+
+          <!-- 1. Print Layout Picker -->
+          <section class="studio-section">
+            <h3 class="drawer-section-title">چیدمان و طراحی پوستر</h3>
+            <div class="layout-grid">
+              <button type="button" class="layout-card is-active" data-poster-layout="classic-grid" aria-pressed="true">
+                <span class="lc-thumb lc-classic" aria-hidden="true">
+                  <i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i>
+                </span>
+                <span class="lc-copy">
+                  <strong>کلاسیک ۳۱ستونه <em>طرح اصلی</em></strong>
+                  <small>نمای سالانه افقی فعلی با نوار فصل‌ها و مناسبت کامل داخل خانه‌ها</small>
+                </span>
+              </button>
+
+              <button type="button" class="layout-card" data-poster-layout="swiss-clean" aria-pressed="false">
+                <span class="lc-thumb lc-swiss" aria-hidden="true">
+                  <i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i>
+                </span>
+                <span class="lc-copy">
+                  <strong>سوئیسی چاپ‌محور <em>پیشنهادی پلات</em></strong>
+                  <small>خطوط ظریف، اعداد درشت‌تر، فواصل دقیق‌تر و خواناترین نسخه ۳۱ستونه در سیاه‌وسفید</small>
+                </span>
+              </button>
+
+              <button type="button" class="layout-card" data-poster-layout="monthly-cards" aria-pressed="false">
+                <span class="lc-thumb lc-cards" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                  <i></i><i></i><i></i><i></i>
+                </span>
+                <span class="lc-copy">
+                  <strong>کارت‌های ۱۲ ماه (۴×۳) <em>پیشنهادی A4/A3</em></strong>
+                  <small>پر کردن کامل کاغذ استاندارد با اعداد بزرگ، هفته شنبه‌تاجمعه و فهرست تعطیلات هر ماه</small>
+                </span>
+              </button>
+
+              <button type="button" class="layout-card" data-poster-layout="annual-table" aria-pressed="false">
+                <span class="lc-thumb lc-planner" aria-hidden="true">
+                  <i class="lc-row"></i><i class="lc-row"></i><i class="lc-row"></i><i class="lc-row"></i>
+                </span>
+                <span class="lc-copy">
+                  <strong>ماتریس برنامه‌ریزی <em>جای یادداشت</em></strong>
+                  <small>حذف شلوغی مناسبت‌های غیرتعطیل برای نوشتن تمیز با خودکار و ماژیک روی دیوار</small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. Typography / Self-Hosted Print Fonts -->
+          <section class="studio-section">
+            <h3 class="drawer-section-title">فونت چاپی (خودمیزبان · بدون افت کیفیت در PDF)</h3>
+            <div class="font-grid">
+              <button type="button" class="font-card is-active" data-poster-font="vazirmatn" aria-pressed="true">
+                <span class="fc-sample fc-vazirmatn">۱۴۰۵ · فروردین · نوروز</span>
+                <span class="fc-meta">
+                  <strong>وزیرمتن <bdi dir="ltr">(Vazirmatn)</bdi></strong>
+                  <small>فونت اصلی فعلی · متعادل و مدرن</small>
+                </span>
+              </button>
+
+              <button type="button" class="font-card" data-poster-font="plex" aria-pressed="false">
+                <span class="fc-sample fc-plex">۱۴۰۵ · فروردین · نوروز</span>
+                <span class="fc-meta">
+                  <strong>آی‌بی‌ام پلکس <bdi dir="ltr">(IBM Plex)</bdi> <em>بهترین چاپ ریز</em></strong>
+                  <small>فوق‌العاده تیز در چاپگرهای لیزری و کپی سیاه‌وسفید</small>
+                </span>
+              </button>
+
+              <button type="button" class="font-card" data-poster-font="naskh" aria-pressed="false">
+                <span class="fc-sample fc-naskh">۱۴۰۵ · فروردین · نوروز</span>
+                <span class="fc-meta">
+                  <strong>نوتو نسخ <bdi dir="ltr">(Noto Naskh)</bdi></strong>
+                  <small>استخوان‌دار و کتابی · خوانایی عالی در متون فشرده</small>
+                </span>
+              </button>
+
+              <button type="button" class="font-card" data-poster-font="kufi" aria-pressed="false">
+                <span class="fc-sample fc-kufi">۱۴۰۵ · فروردین · نوروز</span>
+                <span class="fc-meta">
+                  <strong>نوتو کوفی <bdi dir="ltr">(Noto Kufi)</bdi></strong>
+                  <small>هندسی و معمارانه · چشم‌نواز در پوسترهای دیواری بزرگ</small>
+                </span>
+              </button>
+
+              <button type="button" class="font-card" data-poster-font="amiri" aria-pressed="false">
+                <span class="fc-sample fc-amiri">۱۴۰۵ · فروردین · نوروز</span>
+                <span class="fc-meta">
+                  <strong>امیری <bdi dir="ltr">(Amiri)</bdi></strong>
+                  <small>سنتی و اصیل · بسیار زیبا روی کاغذ عاجی یا قاب‌شده</small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. Theme Cards -->
           <section class="studio-section">
             <h3 class="drawer-section-title">تم ظاهری پوستر (نمایش و چاپ)</h3>
             <div class="theme-grid">
@@ -320,13 +427,16 @@
             </div>
           </section>
 
-          <!-- 4. One-Click Actions & Print Tips -->
+          <!-- 5. One-Click Actions & Print Tips -->
           <section class="studio-section studio-cta-stack">
             <button type="button" class="btn-primary-cal" id="studioPrintCurrentBtn">
               چاپ با تنظیمات فعلی
             </button>
-            <button type="button" class="btn-bw-quick" id="studioPrintBwBtn">
-              چاپ فوری سیاه‌وسفید کم‌مصرف (پیشنهادی)
+            <button type="button" class="btn-bw-quick" id="studioSmartBwBtn">
+              اعمال بهترین ترکیب سیاه‌وسفید کم‌مصرف
+            </button>
+            <button type="button" class="btn-ghost-cal studio-ghost-full" id="studioPrintBwBtn">
+              چاپ فوری سیاه‌وسفید (حفظ طرح و فونت فعلی)
             </button>
             <div class="print-tips-box">
               <strong>تنظیمات پیشنهادی پنجره چاپ:</strong>
