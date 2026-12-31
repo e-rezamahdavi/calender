@@ -44,7 +44,7 @@ const POSTER_LAYOUTS = {
   "classic-grid": { label: "کلاسیک ۳۱ستونه", domMode: "grid", baseW: 930, baseH: 500, cellW: 25.87, cellH: 39.2 },
   "swiss-clean": { label: "سوئیسی چاپ‌محور", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
   "monthly-cards": { label: "کارت‌های ۱۲ ماه", domMode: "cards", baseW: 930, baseH: 650, cellW: 30.8, cellH: 20.3 },
-  "annual-table": { label: "ماتریس یادداشت", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
+  "annual-table": { label: "ماتریس برنامه‌ریزی", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
 };
 
 const WEEKDAY_NAMES = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];

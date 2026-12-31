@@ -1445,7 +1445,7 @@ body[data-poster-layout="annual-table"] .day-cell.friday:not(.holiday) { padding
 body[data-poster-layout="annual-table"] .day-cell.holiday { padding-right: 3.1mm; }
 body[data-poster-layout="annual-table"] .solar-label { display: none; }
 body[data-poster-layout="annual-table"] .solar-row { min-height: 9.5mm; }
-body[data-poster-layout="annual-table"] .day-number { font-size: 5.5mm; font-variant-numeric: tabular-nums; }
+body[data-poster-layout="annual-table"] .day-number { font-size: 5.5mm; font-variant-numeric: tabular-nums; line-height: 1; }
 body[data-poster-layout="annual-table"] .date-stack { font-size: 1.3mm; gap: 0.2mm; margin-top: 0.35mm; }
 body[data-poster-layout="annual-table"] .hijri-date { display: none; }
 body[data-poster-layout="annual-table"] .day-cell:not(.holiday) .event-text { display: none; }
@@ -1492,16 +1492,16 @@ body[data-poster-layout="monthly-cards"] .calendar-shell {
 .mc-header-right { display: grid; gap: 1.2mm; }
 .mc-main-title {
   color: var(--ink);
-  font-size: 11.5mm;
+  font-size: 13mm;
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 1;
 }
-body[data-poster-font="kufi"] .mc-main-title { font-size: 9.8mm; }
+body[data-poster-font="kufi"] .mc-main-title { font-size: 10.8mm; }
 .mc-main-sub {
   color: var(--muted);
   display: flex;
-  font-size: 3.45mm;
+  font-size: 3.9mm;
   font-weight: 700;
   gap: 4mm;
 }
@@ -1516,10 +1516,10 @@ body[data-poster-font="kufi"] .mc-main-title { font-size: 9.8mm; }
   border-radius: 9999px;
   color: var(--ink);
   display: inline-flex;
-  font-size: 2.9mm;
+  font-size: 3.35mm;
   font-weight: 800;
   gap: 1.8mm;
-  padding: 1.2mm 3.6mm;
+  padding: 1.4mm 4mm;
 }
 .mc-season-pill i {
   border-radius: 9999px;
@@ -1600,16 +1600,16 @@ body[data-poster-font="kufi"] .mc-main-title { font-size: 9.8mm; }
   opacity: 0.85;
 }
 .mc-month-name {
-  font-size: 6.4mm;
+  font-size: 8.2mm;
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
 }
-body[data-poster-font="kufi"] .mc-month-name { font-size: 5.5mm; }
-body[data-poster-font="amiri"] .mc-month-name { font-size: 7.2mm; }
+body[data-poster-font="kufi"] .mc-month-name { font-size: 6.7mm; }
+body[data-poster-font="amiri"] .mc-month-name { font-size: 8.8mm; }
 .mc-month-meta {
   display: grid;
-  font-size: 2.15mm;
+  font-size: 3.1mm;
   font-weight: 700;
   gap: 0.5mm;
   line-height: 1.25;
@@ -1623,13 +1623,13 @@ body[data-poster-font="amiri"] .mc-month-name { font-size: 7.2mm; }
   display: grid;
   flex-shrink: 0;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: 7.6mm;
+  height: 8.8mm;
 }
 .mc-wd {
   align-items: center;
   color: var(--ink);
   display: flex;
-  font-size: 2.45mm;
+  font-size: 3.35mm;
   font-weight: 800;
   justify-content: center;
 }
@@ -1683,20 +1683,20 @@ body[data-poster-font="amiri"] .mc-month-name { font-size: 7.2mm; }
   width: 100%;
 }
 .mc-solar {
-  font-size: 8.6mm;
+  font-size: 11mm;
   font-variant-numeric: tabular-nums;
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 0.96;
 }
-body[data-poster-font="kufi"] .mc-solar { font-size: 7.4mm; }
-body[data-poster-font="amiri"] .mc-solar { font-size: 9.6mm; }
+body[data-poster-font="kufi"] .mc-solar { font-size: 9.2mm; }
+body[data-poster-font="amiri"] .mc-solar { font-size: 12mm; }
 .mc-ev-dot {
   background: var(--month-color);
   border-radius: 9999px;
   display: inline-block;
   flex-shrink: 0;
-  height: 1.75mm;
-  width: 1.75mm;
+  height: 2.2mm;
+  width: 2.2mm;
 }
 .mc-day.holiday .mc-ev-dot { background: var(--holiday); }
 
@@ -1704,13 +1704,13 @@ body[data-poster-font="amiri"] .mc-solar { font-size: 9.6mm; }
   align-items: baseline;
   color: var(--muted);
   display: flex;
-  font-size: 2.15mm;
+  font-size: 3.3mm;
   font-weight: 700;
   justify-content: space-between;
   line-height: 1;
   width: 100%;
 }
-.mc-sub-g { direction: ltr; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.95mm; }
+.mc-sub-g { direction: ltr; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2.95mm; }
 
 .mc-card-footer {
   background: #fafafa;
@@ -1719,15 +1719,15 @@ body[data-poster-font="amiri"] .mc-solar { font-size: 9.6mm; }
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: 0.9mm;
-  height: 29mm;
+  gap: 1.2mm;
+  height: 32.5mm;
   justify-content: flex-start;
   overflow: hidden;
-  padding: 2mm 3mm;
+  padding: 2mm 3.1mm;
 }
 .mc-foot-label {
   color: var(--muted);
-  font-size: 1.95mm;
+  font-size: 2.85mm;
   font-weight: 900;
   letter-spacing: 0.02em;
 }
@@ -1735,17 +1735,17 @@ body[data-poster-font="amiri"] .mc-solar { font-size: 9.6mm; }
   color: var(--ink);
   display: flex;
   flex-wrap: wrap;
-  font-size: 2.25mm;
+  font-size: 3.55mm;
   font-weight: 700;
-  gap: 0.6mm 2.6mm;
-  line-height: 1.38;
+  gap: 0.8mm 3.4mm;
+  line-height: 1.42;
   overflow: hidden;
 }
 .mc-foot-item strong { font-weight: 900; }
 .mc-foot-item.is-hol strong { color: #9e1111; }
-body[data-poster-font="naskh"] .mc-foot-list { font-size: 2.4mm; }
-body[data-poster-font="amiri"] .mc-foot-list { font-size: 2.55mm; line-height: 1.32; }
-body[data-poster-font="kufi"] .mc-foot-list { font-size: 1.98mm; }
+body[data-poster-font="naskh"] .mc-foot-list { font-size: 3.7mm; }
+body[data-poster-font="amiri"] .mc-foot-list { font-size: 3.9mm; line-height: 1.35; }
+body[data-poster-font="kufi"] .mc-foot-list { font-size: 3.1mm; }
 
 /* Monthly Cards × B&W Pro (Zero lost detail, massive ink savings!) */
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-card { border: 0.6mm solid #000000; }
@@ -1760,10 +1760,20 @@ body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-days { 
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.is-empty { background: #f6f6f6; }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.friday:not(.holiday) {
   background: repeating-linear-gradient(-45deg, #ffffff 0, #ffffff 2.1mm, #dfdfdf 2.1mm, #dfdfdf 2.65mm);
+  padding-right: 2.2mm;
+}
+body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.friday:not(.holiday)::before {
+  background: repeating-linear-gradient(to bottom, #000 0, #000 1.8mm, transparent 1.8mm, transparent 2.8mm);
+  content: "";
+  height: 100%;
+  inset: 0 0 auto auto;
+  position: absolute;
+  width: 0.75mm;
 }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.friday:not(.holiday) .mc-solar { color: #000000; }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday {
   background: radial-gradient(#c6c6c6 0.28mm, transparent 0.32mm) 0 0 / 2.1mm 2.1mm, #ececec;
+  padding-right: 2.6mm;
 }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday::before { background: #000000; width: 1.45mm; }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday.friday {
@@ -1772,11 +1782,11 @@ body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.hol
 }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-day.holiday .mc-solar {
   background: #000000;
-  border-radius: 1mm;
+  border-radius: 1.15mm;
   color: #ffffff;
-  font-size: 7.2mm;
+  font-size: 9mm;
   line-height: 1.05;
-  padding: 0.45mm 1.6mm;
+  padding: 0.5mm 1.9mm;
 }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-ev-dot { background: #000000; }
 body[data-poster-layout="monthly-cards"][data-poster-theme="bw-pro"] .mc-card-footer { background: #ffffff; border-top-color: #000000; }
