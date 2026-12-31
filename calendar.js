@@ -35,6 +35,11 @@ const THEME_STORAGE_KEY = "phicloud_theme";
 
 let zoomMultiplier = 1;
 let currentTodayKey = "";
+let calendarDaysByKey = new Map();
+let dayCellElements = new Map();
+let selectedDay = null;
+let quickAddType = "deadline";
+let toastTimer = null;
 
 function toFa(value) {
   return String(value).replace(/[0-9]/g, (digit) => persianDigits[Number(digit)]);
@@ -42,6 +47,28 @@ function toFa(value) {
 
 function toLatinDigits(str) {
   return String(str).replace(/[۰-۹]/g, (d) => String(persianDigits.indexOf(d)));
+}
+
+function formatDurationFa(totalMin) {
+  const m = Math.max(0, Math.round(totalMin));
+  if (m === 0) return "0 دقیقه";
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (h === 0) return `${rem} دقیقه`;
+  if (rem === 0) return `${h} ساعت`;
+  return `${h} ساعت و ${rem} دقیقه`;
+}
+
+function showToast(message, isError = false) {
+  const el = document.getElementById("calToast");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("is-error", isError);
+  el.hidden = false;
+  if (toastTimer) window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    el.hidden = true;
+  }, 3200);
 }
 
 function detectTodaySolarKey() {
@@ -106,7 +133,177 @@ function rangeLabel(values) {
   return `${unique[0]} — ${unique[unique.length - 1]}`;
 }
 
+/* === Render Synced φPlanner Panel inside Day Detail Drawer === */
+function renderPlannerDrawerSection(day) {
+  const sync = window.phiPlannerSync;
+  const signedOutBox = document.getElementById("plannerSignedOutBox");
+  const contentBox = document.getElementById("plannerContentBox");
+  const sourcePill = document.getElementById("plannerSourcePill");
+  const summaryRow = document.getElementById("plannerSummaryRow");
+  const dlWrap = document.getElementById("plannerDeadlinesWrap");
+  const dlList = document.getElementById("plannerDeadlinesList");
+  const evList = document.getElementById("plannerEventsList");
+  const tkWrap = document.getElementById("plannerTasksWrap");
+  const tkList = document.getElementById("plannerTasksList");
+  const openLink = document.getElementById("openInPlannerLink");
+  if (!sync || !signedOutBox || !contentBox || !evList) return;
+
+  const snap = sync.getSnapshot();
+  if (!snap.session) {
+    signedOutBox.hidden = false;
+    contentBox.hidden = true;
+    if (sourcePill) sourcePill.hidden = true;
+    return;
+  }
+
+  signedOutBox.hidden = true;
+  contentBox.hidden = false;
+
+  const dayData = sync.getDayData(day);
+  if (openLink) {
+    openLink.href = `${snap.plannerUrl}/?date=${encodeURIComponent(dayData.isoDate)}`;
+  }
+
+  if (sourcePill) {
+    if (!dayData.hasState) {
+      sourcePill.hidden = true;
+    } else {
+      sourcePill.hidden = false;
+      sourcePill.textContent =
+        dayData.source === "week"
+          ? "برنامه اختصاصی هفته"
+          : dayData.source === "template"
+            ? "الگوی هفتگی ثابت"
+            : "بدون قالب";
+      sourcePill.classList.toggle("is-week", dayData.source === "week");
+    }
+  }
+
+  if (summaryRow) {
+    summaryRow.textContent = "";
+    const pills = [
+      { label: "جلسات", value: `${dayData.events.length}` },
+      { label: "مجموع زمان", value: formatDurationFa(dayData.totalMinutes) },
+      { label: "موعدها", value: `${dayData.deadlines.filter((d) => d.status !== "done").length}` },
+    ];
+    if (dayData.focusMinutes > 0) {
+      pills.push({ label: "تمرکز ثبت‌شده", value: formatDurationFa(dayData.focusMinutes) });
+    }
+    for (const p of pills) {
+      const chip = element("div", "planner-kpi-mini");
+      chip.append(element("span", "", p.label), element("strong", "", p.value));
+      summaryRow.append(chip);
+    }
+  }
+
+  // Deadlines
+  if (dlWrap && dlList) {
+    dlList.textContent = "";
+    dlWrap.hidden = dayData.deadlines.length === 0;
+    for (const dl of dayData.deadlines) {
+      const li = element("li", `planner-check-item${dl.status === "done" ? " is-done" : ""}`);
+      const cb = element("input", "planner-checkbox");
+      cb.type = "checkbox";
+      cb.checked = dl.status === "done";
+      cb.setAttribute("aria-label", `تکمیل موعد ${dl.title}`);
+      cb.addEventListener("change", async () => {
+        try {
+          await sync.toggleDeadlineStatus(dl.id);
+          showToast("وضعیت موعد در φPlanner همگام شد.");
+        } catch (err) {
+          cb.checked = !cb.checked;
+          showToast(err instanceof Error ? err.message : "خطا در ذخیره", true);
+        }
+      });
+
+      const body = element("div", "planner-item-body");
+      const titleRow = element("div", "planner-item-title-row");
+      const badge = element("span", "planner-type-tag", dl.typeLabel);
+      badge.style.setProperty("--tag-c", dl.typeColor);
+      titleRow.append(element("strong", "", dl.title), badge);
+      body.append(titleRow);
+      if (dl.dueTime || dl.note) {
+        const meta = [dl.dueTime ? `ساعت ${dl.dueTime}` : "", dl.note || ""].filter(Boolean).join(" · ");
+        body.append(element("small", "", meta));
+      }
+      li.append(cb, body);
+      dlList.append(li);
+    }
+  }
+
+  // Timeline events
+  evList.textContent = "";
+  if (!dayData.hasState) {
+    evList.append(
+      element(
+        "li",
+        "planner-empty-line",
+        snap.status === "syncing"
+          ? "در حال دریافت برنامه از φPlanner..."
+          : "هنوز برنامه‌ای روی حساب φPlanner شما ذخیره نشده است.",
+      ),
+    );
+  } else if (dayData.events.length === 0) {
+    evList.append(element("li", "planner-empty-line", "برای این روز جلسه‌ای در φPlanner ثبت نشده است."));
+  } else {
+    for (const ev of dayData.events) {
+      const li = element("li", "planner-ev-card");
+      li.style.setProperty("--ev-c", ev.categoryColor);
+      const timeCol = element("div", "planner-ev-time");
+      timeCol.setAttribute("dir", "ltr");
+      timeCol.append(element("strong", "", ev.start), element("span", "", ev.end));
+
+      const main = element("div", "planner-ev-main");
+      main.append(element("strong", "", ev.title));
+      const metaParts = [];
+      if (ev.categoryLabel) metaParts.push(ev.categoryLabel);
+      if (ev.location) metaParts.push(ev.location);
+      if (ev.durationMinutes > 0) metaParts.push(formatDurationFa(ev.durationMinutes));
+      if (metaParts.length > 0) main.append(element("small", "", metaParts.join(" · ")));
+      if (ev.note) main.append(element("p", "planner-ev-note", ev.note));
+      li.append(timeCol, main);
+      evList.append(li);
+    }
+  }
+
+  // Tasks
+  if (tkWrap && tkList) {
+    tkList.textContent = "";
+    tkWrap.hidden = dayData.tasks.length === 0;
+    for (const tk of dayData.tasks) {
+      const li = element("li", `planner-check-item${tk.status === "done" ? " is-done" : ""}`);
+      const cb = element("input", "planner-checkbox");
+      cb.type = "checkbox";
+      cb.checked = tk.status === "done";
+      cb.setAttribute("aria-label", `تکمیل کار ${tk.title}`);
+      cb.addEventListener("change", async () => {
+        try {
+          await sync.toggleTaskStatus(tk.id);
+          showToast("وضعیت کار در φPlanner همگام شد.");
+        } catch (err) {
+          cb.checked = !cb.checked;
+          showToast(err instanceof Error ? err.message : "خطا در ذخیره", true);
+        }
+      });
+
+      const body = element("div", "planner-item-body");
+      body.append(element("strong", "", tk.title));
+      const meta = [
+        tk.categoryLabel || "",
+        tk.estimatedMinutes ? `${tk.estimatedMinutes} دقیقه` : "",
+        tk.priority === "high" ? "اولویت بالا" : tk.priority === "low" ? "اولویت کم" : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      if (meta) body.append(element("small", "", meta));
+      li.append(cb, body);
+      tkList.append(li);
+    }
+  }
+}
+
 function openDayModal(day, isToday) {
+  selectedDay = day;
   const backdrop = document.getElementById("dayModal");
   const title = document.getElementById("dayModalTitle");
   const sub = document.getElementById("dayModalSub");
@@ -118,9 +315,7 @@ function openDayModal(day, isToday) {
   sub.textContent = `${toFa(day.hijri.day)} ${day.hijri.month_name} ${toFa(day.hijri.year)}  ·  ${day.gregorian.day} ${gregorianMonths[day.gregorian.month]} ${day.gregorian.year}`;
 
   badges.textContent = "";
-  if (isToday) {
-    badges.append(element("span", "day-modal-badge is-today", "امروز"));
-  }
+  if (isToday) badges.append(element("span", "day-modal-badge is-today", "امروز"));
   if (day.is_holiday) {
     badges.append(element("span", "day-modal-badge is-holiday", "تعطیل رسمی"));
   } else if (day.is_friday) {
@@ -130,12 +325,18 @@ function openDayModal(day, isToday) {
   eventsList.textContent = "";
   const allEvents = Array.isArray(day.display_events) ? day.display_events : [];
   if (allEvents.length === 0) {
-    eventsList.append(element("li", "", "مناسبت خاصی برای این روز ثبت نشده است."));
+    eventsList.append(element("li", "planner-empty-line", "مناسبت رسمی خاصی برای این روز ثبت نشده است."));
   } else {
     for (const ev of allEvents) {
       eventsList.append(element("li", "", ev));
     }
   }
+
+  // Collapse quick-add form cleanly each time a new day opens
+  const qaForm = document.getElementById("quickAddForm");
+  if (qaForm) qaForm.hidden = true;
+
+  renderPlannerDrawerSection(day);
 
   backdrop.hidden = false;
   document.getElementById("dayModalClose")?.focus();
@@ -146,9 +347,138 @@ function closeDayModal() {
   if (backdrop) backdrop.hidden = true;
 }
 
+function openSyncModal() {
+  const modal = document.getElementById("syncModal");
+  if (!modal) return;
+  updateSyncUI();
+  modal.hidden = false;
+  const syncBtn = document.getElementById("syncBtn");
+  if (syncBtn) syncBtn.setAttribute("aria-expanded", "true");
+}
+
+function closeSyncModal() {
+  const modal = document.getElementById("syncModal");
+  if (modal) modal.hidden = true;
+  const syncBtn = document.getElementById("syncBtn");
+  if (syncBtn) syncBtn.setAttribute("aria-expanded", "false");
+}
+
+/* === Render Synced Indicator Pips on Poster Day Cells === */
+function refreshPosterIndicators() {
+  const sync = window.phiPlannerSync;
+  if (!sync) return;
+  const snap = sync.getSnapshot();
+  document.body.classList.toggle("print-planner-deadlines", Boolean(snap.printDeadlines && snap.session && snap.state));
+
+  const legend = document.getElementById("syncLegend");
+  if (legend) legend.hidden = !(snap.session && snap.state);
+
+  for (const [key, cell] of dayCellElements.entries()) {
+    const oldStrip = cell.querySelector(".planner-cell-strip");
+    if (oldStrip) oldStrip.remove();
+    const oldPrintDl = cell.querySelector(".planner-print-dl");
+    if (oldPrintDl) oldPrintDl.remove();
+
+    if (!snap.session || !snap.state) continue;
+    const day = calendarDaysByKey.get(key);
+    if (!day) continue;
+
+    const data = sync.getDayData(day);
+    const upcomingDl = data.deadlines.filter((d) => d.status !== "done");
+    const openTasks = data.tasks.filter((t) => t.status !== "done");
+
+    if (data.events.length > 0 || upcomingDl.length > 0 || openTasks.length > 0) {
+      const strip = element("div", "planner-cell-strip");
+      if (data.events.length > 0) {
+        const pip = element("i", "pc-ev-pip");
+        pip.title = `${data.events.length} جلسه در φPlanner`;
+        strip.append(pip);
+      }
+      if (upcomingDl.length > 0) {
+        const pip = element("i", "pc-dl-pip");
+        pip.title = upcomingDl.map((d) => d.title).join("، ");
+        strip.append(pip);
+      }
+      if (openTasks.length > 0) {
+        const pip = element("i", "pc-tk-pip");
+        pip.title = `${openTasks.length} کار`;
+        strip.append(pip);
+      }
+      cell.append(strip);
+    }
+
+    if (upcomingDl.length > 0) {
+      const tag = element("div", "planner-print-dl", `● ${upcomingDl[0].title}`);
+      cell.append(tag);
+    }
+  }
+}
+
+function updateSyncUI() {
+  const sync = window.phiPlannerSync;
+  if (!sync) return;
+  const snap = sync.getSnapshot();
+
+  const btnLabel = document.getElementById("syncBtnLabel");
+  const dot = document.getElementById("syncDot");
+  const unconf = document.getElementById("syncUnconfiguredBox");
+  const loginForm = document.getElementById("syncLoginForm");
+  const accountBox = document.getElementById("syncAccountBox");
+  const emailEl = document.getElementById("syncAccountEmail");
+  const livePill = document.getElementById("syncLivePill");
+  const lastMeta = document.getElementById("syncLastMeta");
+  const printToggle = document.getElementById("printDeadlinesToggle");
+
+  if (dot) {
+    dot.className = "sync-dot";
+    if (snap.status === "syncing") dot.classList.add("is-syncing");
+    else if (snap.status === "error") dot.classList.add("is-error");
+    else if (snap.session && snap.realtimeConnected) dot.classList.add("is-live");
+    else if (snap.session) dot.classList.add("is-synced");
+  }
+
+  if (btnLabel) {
+    if (!snap.session) btnLabel.textContent = "اتصال به φPlanner";
+    else if (snap.status === "syncing") btnLabel.textContent = "در حال همگام‌سازی...";
+    else if (snap.status === "error") btnLabel.textContent = "خطای همگام‌سازی";
+    else btnLabel.textContent = snap.realtimeConnected ? "همگام · زنده" : "همگام";
+  }
+
+  if (unconf) unconf.hidden = snap.configured || Boolean(snap.session);
+  if (loginForm) loginForm.hidden = Boolean(snap.session) || !snap.configured;
+  if (accountBox) accountBox.hidden = !snap.session;
+
+  if (snap.session) {
+    if (emailEl) emailEl.textContent = snap.session.email;
+    if (livePill) {
+      livePill.textContent = snap.realtimeConnected ? "زنده (WebSocket)" : snap.status === "syncing" ? "در حال دریافت..." : "متصل";
+      livePill.classList.toggle("is-live", snap.realtimeConnected);
+    }
+    if (lastMeta) {
+      if (snap.lastError) {
+        lastMeta.textContent = `خطا: ${snap.lastError}`;
+      } else if (snap.lastSyncedAt) {
+        const dt = new Date(snap.lastSyncedAt);
+        const timeStr = Number.isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+        lastMeta.textContent = `آخرین همگام‌سازی: ${timeStr}`;
+      } else {
+        lastMeta.textContent = "آماده همگام‌سازی دوطرفه با φPlanner.";
+      }
+    }
+    if (printToggle) printToggle.checked = Boolean(snap.printDeadlines);
+  }
+
+  refreshPosterIndicators();
+
+  if (selectedDay && !document.getElementById("dayModal")?.hidden) {
+    renderPlannerDrawerSection(selectedDay);
+  }
+}
+
 function renderDayCell(day) {
   const key = `${Number(day.solar.year)}-${Number(day.solar.month)}-${Number(day.solar.day)}`;
   const isToday = Boolean(currentTodayKey && key === currentTodayKey);
+  calendarDaysByKey.set(key, day);
 
   const classes = ["day-cell"];
   if (day.is_friday) classes.push("friday");
@@ -197,6 +527,7 @@ function renderDayCell(day) {
     }
   });
 
+  dayCellElements.set(key, cell);
   return cell;
 }
 
@@ -280,6 +611,8 @@ function renderMergedBrand(calendarGrid) {
 function renderCalendar(data) {
   const calendarGrid = document.getElementById("calendarGrid");
   const dayColumns = Number(data.layout.day_columns);
+  calendarDaysByKey.clear();
+  dayCellElements.clear();
 
   const groupedDays = groupDaysByMonth(data.days);
   calendarGrid.textContent = "";
@@ -361,7 +694,6 @@ function fitSheet() {
   const baseSheetW = sheet.offsetWidth || 3515;
   const baseSheetH = sheet.offsetHeight || 1890;
 
-  // Base fit so the poster (or ISO paper mat) sits cleanly centered with symmetric margins
   const fitScale = Math.min(1, availableWidth / baseSheetW);
   const scale = fitScale * zoomMultiplier;
 
@@ -376,7 +708,6 @@ function fitSheet() {
     paperMat.style.width = `${scaledSheetW}px`;
     paperMat.style.height = `${scaledSheetH}px`;
   } else {
-    // Preview true ISO paper aspect ratio framing the scaled calendar
     const matW = scaledSheetW;
     const matH = Math.max(scaledSheetH, Math.round(matW * aspect));
     paperMat.style.width = `${matW}px`;
@@ -394,6 +725,122 @@ function readInitialTheme() {
   return "dark";
 }
 
+function wireSyncEvents() {
+  const sync = window.phiPlannerSync;
+  if (!sync) return;
+
+  sync.subscribe(() => updateSyncUI());
+  void sync.init();
+
+  document.getElementById("syncBtn")?.addEventListener("click", openSyncModal);
+  document.getElementById("drawerConnectBtn")?.addEventListener("click", openSyncModal);
+  document.getElementById("syncModalClose")?.addEventListener("click", closeSyncModal);
+  document.getElementById("syncModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "syncModal") closeSyncModal();
+  });
+
+  document.getElementById("syncLoginForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("syncEmailInput")?.value || "";
+    const password = document.getElementById("syncPassInput")?.value || "";
+    const errBox = document.getElementById("syncLoginError");
+    const submitBtn = document.getElementById("syncEmailSubmitBtn");
+    if (errBox) errBox.hidden = true;
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      await sync.signInWithEmail(email, password);
+      showToast("اتصال زنده با φPlanner برقرار شد.");
+      closeSyncModal();
+    } catch (err) {
+      if (errBox) {
+        errBox.textContent = err instanceof Error ? err.message : "خطا در ورود";
+        errBox.hidden = false;
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  document.getElementById("syncGoogleBtn")?.addEventListener("click", () => {
+    try {
+      sync.signInWithGoogle();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "خطا در ورود با گوگل", true);
+    }
+  });
+
+  document.getElementById("syncRefreshBtn")?.addEventListener("click", async () => {
+    await sync.pull();
+    showToast("برنامه به‌روزرسانی شد.");
+  });
+
+  document.getElementById("printDeadlinesToggle")?.addEventListener("change", (e) => {
+    sync.setPrintDeadlines(Boolean(e.target.checked));
+    showToast(e.target.checked ? "نمایش موعدهای φPlanner روی چاپ فعال شد." : "موعدها از چاپ پنهان شدند.");
+  });
+
+  document.getElementById("syncSignOutBtn")?.addEventListener("click", () => {
+    sync.signOut();
+    showToast("از حساب φPlanner خارج شدید.");
+  });
+
+  // Quick Add inside Day Drawer
+  const qaToggle = document.getElementById("quickAddToggle");
+  const qaForm = document.getElementById("quickAddForm");
+  const qaDeadlineFields = document.getElementById("qaDeadlineFields");
+  const qaTaskFields = document.getElementById("qaTaskFields");
+
+  qaToggle?.addEventListener("click", () => {
+    if (!qaForm) return;
+    qaForm.hidden = !qaForm.hidden;
+    if (!qaForm.hidden) document.getElementById("qaTitleInput")?.focus();
+  });
+
+  document.getElementById("qaCancelBtn")?.addEventListener("click", () => {
+    if (qaForm) qaForm.hidden = true;
+  });
+
+  for (const btn of document.querySelectorAll(".qa-type-btn")) {
+    btn.addEventListener("click", () => {
+      quickAddType = btn.dataset.qaType === "task" ? "task" : "deadline";
+      for (const b of document.querySelectorAll(".qa-type-btn")) {
+        b.classList.toggle("is-active", b === btn);
+      }
+      if (qaDeadlineFields) qaDeadlineFields.hidden = quickAddType !== "deadline";
+      if (qaTaskFields) qaTaskFields.hidden = quickAddType !== "task";
+    });
+  }
+
+  qaForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!selectedDay) return;
+    const title = document.getElementById("qaTitleInput")?.value || "";
+    const submitBtn = document.getElementById("qaSubmitBtn");
+    const dayData = sync.getDayData(selectedDay);
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      if (quickAddType === "deadline") {
+        const dueTime = document.getElementById("qaTimeInput")?.value || "";
+        const kind = document.getElementById("qaKindSelect")?.value || "other";
+        await sync.quickAddDeadline({ title, dueDate: dayData.isoDate, dueTime, kind });
+        showToast("موعد جدید در φPlanner ثبت شد.");
+      } else {
+        const estimatedMinutes = document.getElementById("qaMinutesInput")?.value || 45;
+        const priority = document.getElementById("qaPrioritySelect")?.value || "medium";
+        await sync.quickAddTask({ title, dueDate: dayData.isoDate, estimatedMinutes, priority });
+        showToast("کار جدید در φPlanner ثبت شد.");
+      }
+      const titleInput = document.getElementById("qaTitleInput");
+      if (titleInput) titleInput.value = "";
+      qaForm.hidden = true;
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "خطا در ذخیره", true);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
 async function init() {
   applyTheme(readInitialTheme());
   currentTodayKey = detectTodaySolarKey();
@@ -402,6 +849,16 @@ async function init() {
   renderCalendar(data);
   updatePrintSize(document.body.dataset.printSize || "poster");
   fitSheet();
+  wireSyncEvents();
+
+  document.getElementById("todayJumpBtn")?.addEventListener("click", () => {
+    const today = currentTodayKey ? calendarDaysByKey.get(currentTodayKey) : null;
+    if (today) {
+      openDayModal(today, true);
+    } else {
+      showToast("تاریخ امروز خارج از سال ۱۴۰۵ است.", true);
+    }
+  });
 
   document.getElementById("printButton").addEventListener("click", () => window.print());
   document.getElementById("themeToggleBtn").addEventListener("click", () => {
@@ -433,7 +890,10 @@ async function init() {
     if (e.target.id === "dayModal") closeDayModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDayModal();
+    if (e.key === "Escape") {
+      closeDayModal();
+      closeSyncModal();
+    }
   });
 
   window.addEventListener("resize", fitSheet);
