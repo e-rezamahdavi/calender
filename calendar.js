@@ -17,6 +17,22 @@ const gregorianMonths = [
   "December",
 ];
 
+const gregorianShortMonths = [
+  "",
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 const seasons = [
   { name: "SPRING", fa: "بهار", startMonth: 1, color: "#199B62" },
   { name: "SUMMER", fa: "تابستان", startMonth: 4, color: "#E99A00" },
@@ -42,6 +58,7 @@ const POSTER_FONTS = {
 
 const POSTER_LAYOUTS = {
   "classic-grid": { label: "کلاسیک ۳۱ستونه", domMode: "grid", baseW: 930, baseH: 500, cellW: 25.87, cellH: 39.2 },
+  "readable-annual": { label: "بازطراحی بزرگ‌خوان", domMode: "readable", baseW: 930, baseH: 580, cellW: 27.62, cellH: 44.9 },
   "swiss-clean": { label: "سوئیسی چاپ‌محور", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
   "monthly-cards": { label: "کارت‌های ۱۲ ماه", domMode: "cards", baseW: 930, baseH: 650, cellW: 30.8, cellH: 20.3 },
   "annual-table": { label: "ماتریس برنامه‌ریزی", domMode: "grid", baseW: 930, baseH: 500, cellW: 26.2, cellH: 39.6 },
@@ -66,6 +83,8 @@ const STORAGE_POSTER_FONT = "phi_calendar.v1.poster_font";
 const STORAGE_POSTER_LAYOUT = "phi_calendar.v1.poster_layout";
 const STORAGE_PRINT_SIZE = "phi_calendar.v1.print_size";
 const STORAGE_PRINT_OPTS = "phi_calendar.v1.print_opts";
+const STORAGE_TEXT_SCALE = "phi_calendar.v1.text_scale";
+const STORAGE_CELL_SPACING = "phi_calendar.v1.cell_spacing";
 
 let zoomMultiplier = 1;
 let currentTodayKey = "";
@@ -241,6 +260,33 @@ function applyPosterLayout(layoutKey, persist = true) {
   updatePrintPageStyle(document.body.dataset.printSize || "poster");
   updateQualityAdvisor();
   fitSheet();
+}
+
+function applyTextScale(value, persist = true) {
+  const num = Math.max(0.85, Math.min(1.35, Number(value) || 1));
+  const rounded = Number(num.toFixed(2));
+  document.documentElement.style.setProperty("--text-scale", String(rounded));
+  document.body.dataset.textScaled = Math.abs(rounded - 1) > 0.005 ? "1" : "0";
+
+  const slider = document.getElementById("optTextScale");
+  const label = document.getElementById("textScaleVal");
+  if (slider) slider.value = String(rounded);
+  if (label) label.textContent = `${Math.round(rounded * 100)}%`;
+
+  if (persist) writeLocal(STORAGE_TEXT_SCALE, String(rounded));
+}
+
+function applyCellSpacing(mode, persist = true) {
+  const safe = mode === "compact" || mode === "relaxed" ? mode : "normal";
+  document.body.dataset.cellSpacing = safe;
+
+  for (const btn of document.querySelectorAll("[data-cell-spacing]")) {
+    const active = btn.dataset.cellSpacing === safe;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+
+  if (persist) writeLocal(STORAGE_CELL_SPACING, safe);
 }
 
 function updateQualityAdvisor() {
@@ -1114,6 +1160,158 @@ function renderAnnualGrid(calendarGrid, data) {
   }
 }
 
+function renderReadableAnnual(calendarGrid, data) {
+  const groupedDays = groupDaysByMonth(data.days);
+  const dayColumns = Number(data.layout.day_columns);
+
+  // Built-in clean top header with theme-aware legend & brand
+  const header = element("header", "ra-header");
+  const titleWrap = element("div", "ra-header-title");
+  titleWrap.append(
+    element("strong", "", "تقویم سال ۱۴۰۵ هجری خورشیدی"),
+    element("span", "", "۱۴۴۷–۱۴۴۸ قمری  ·  2026–2027"),
+  );
+
+  const legend = element("div", "ra-legend");
+  const legItems = [
+    ["is-reg", "روز عادی"],
+    ["is-fri", "جمعه"],
+    ["is-hol", "تعطیل رسمی"],
+    ["is-both", "جمعه و تعطیل رسمی"],
+  ];
+  for (const [cls, text] of legItems) {
+    const item = element("span", "ra-leg-item");
+    item.append(element("i", `ra-leg-sw ${cls}`), document.createTextNode(text));
+    legend.append(item);
+  }
+
+  const hBrand = element("div", "ra-header-brand");
+  hBrand.setAttribute("dir", "ltr");
+  hBrand.append(element("strong", "", "C.PHICLOUD.IR"), element("span", "", "φCalendar · Vector"));
+
+  header.append(titleWrap, legend, hBrand);
+
+  const body = element("div", "ra-body");
+
+  // Merged left column for short months 7–12 (slot 31) with crisp QR & years
+  const merged = element("aside", "ra-merged-brand");
+  const years = element("div", "ra-mb-years");
+  years.append(
+    element("strong", "", "۱۴۰۵"),
+    element("span", "", "2026–2027"),
+    element("span", "", "۱۴۴۷–۱۴۴۸"),
+  );
+  const siteWord = element("div", "ra-mb-site");
+  for (const ch of "C.PHICLOUD.IR") {
+    siteWord.append(element("span", "", ch));
+  }
+  const qr = element("img", "ra-mb-qr");
+  qr.src = "./qr-phicloud.svg";
+  qr.alt = "QR c.phicloud.ir";
+  merged.append(years, siteWord, qr);
+  body.append(merged);
+
+  for (const month of data.months) {
+    const monthNum = Number(month.number);
+    const seasonIndex = Math.ceil(monthNum / 3);
+    const seasonMeta = seasons[seasonIndex - 1];
+    const monthDays = groupedDays.get(monthNum) || [];
+    const dayMap = new Map(monthDays.map((d) => [Number(d.solar.day), d]));
+
+    const row = element("article", "ra-row");
+    row.dataset.season = String(seasonIndex);
+    row.style.setProperty("--month-color", month.color);
+
+    const dayGrid = element("div", "ra-day-grid");
+    for (let slot = 1; slot <= dayColumns; slot += 1) {
+      const day = dayMap.get(slot);
+      if (!day) {
+        dayGrid.append(element("div", "ra-day is-empty"));
+        continue;
+      }
+
+      const key = `${Number(day.solar.year)}-${Number(day.solar.month)}-${Number(day.solar.day)}`;
+      const isToday = Boolean(currentTodayKey && key === currentTodayKey);
+      calendarDaysByKey.set(key, day);
+
+      const cls = ["ra-day"];
+      if (day.is_friday) cls.push("friday");
+      if (day.is_holiday) cls.push("holiday");
+      if (isToday) cls.push("is-today");
+
+      const cell = element("div", cls.join(" "));
+      cell.setAttribute("role", "button");
+      cell.setAttribute("tabindex", "0");
+      cell.setAttribute("aria-label", `${day.solar.label}${isToday ? " (امروز)" : ""}`);
+      if (isToday) {
+        const label = document.getElementById("todayLabel");
+        if (label) label.textContent = `امروز: ${toFa(day.solar.day)} ${day.solar.month_name} ${toFa(day.solar.year)}`;
+      }
+
+      // Row 1: Giant Solar Number + Weekday / Status Pill
+      const top = element("div", "ra-day-top");
+      top.append(element("span", "ra-num", toFa(day.solar.day)));
+      const meta = element("div", "ra-top-meta");
+      meta.append(element("span", "ra-wd", day.weekday.name));
+      if (day.is_holiday) {
+        meta.append(element("span", "ra-badge", "تعطیل رسمی"));
+      } else if (day.is_friday) {
+        meta.append(element("span", "ra-badge is-fri", "جمعه"));
+      }
+      top.append(meta);
+
+      // Row 2: Full-width compact Hijri + Short Gregorian bar (zero collision!)
+      const dateBar = element("div", "ra-date-bar");
+      dateBar.append(
+        element("span", "ra-h", `${toFa(day.hijri.day)} ${day.hijri.month_name}`),
+        element("span", "ra-g", `${day.gregorian.day} ${gregorianShortMonths[day.gregorian.month]}`),
+      );
+
+      // Row 3: Full-width spacious occasions body
+      const evBox = element("div", "ra-events");
+      for (const ev of (day.display_events || []).slice(0, 3)) {
+        evBox.append(element("span", "ra-ev-line", ev));
+      }
+
+      cell.append(top, dateBar, evBox);
+      cell.addEventListener("click", () => openDayModal(day, isToday));
+      cell.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDayModal(day, isToday);
+        }
+      });
+
+      dayCellElements.set(key, cell);
+      dayGrid.append(cell);
+    }
+
+    // Compact right-hand month header panel (42mm)
+    const mPanel = element("aside", "ra-month-panel");
+    const mHead = element("div", "ra-month-head");
+    mHead.append(
+      element("span", "", toFa(String(monthNum).padStart(2, "0"))),
+      element("span", "ra-season-chip", seasonMeta ? seasonMeta.fa : ""),
+    );
+    const mRanges = element("div", "ra-month-ranges");
+    mRanges.append(
+      element("span", "ra-mg", rangeLabel(monthDays.map((d) => gregorianShortMonths[d.gregorian.month]))),
+      element("span", "", rangeLabel(monthDays.map((d) => d.hijri.month_name))),
+    );
+    mPanel.append(
+      mHead,
+      element("strong", "ra-month-name", month.name),
+      element("span", "ra-month-latin", month.latin),
+      mRanges,
+    );
+
+    row.append(dayGrid, mPanel);
+    body.append(row);
+  }
+
+  calendarGrid.append(header, body);
+}
+
 function renderCalendar(data) {
   const calendarGrid = document.getElementById("calendarGrid");
   if (!calendarGrid) return;
@@ -1127,6 +1325,9 @@ function renderCalendar(data) {
   if (layout.domMode === "cards") {
     renderMonthlyCards(calendarGrid, data);
     renderedDomMode = "cards";
+  } else if (layout.domMode === "readable") {
+    renderReadableAnnual(calendarGrid, data);
+    renderedDomMode = "readable";
   } else {
     renderAnnualGrid(calendarGrid, data);
     renderedDomMode = "grid";
@@ -1281,6 +1482,22 @@ function wireStudioEvents() {
     });
   }
 
+  document.getElementById("optTextScale")?.addEventListener("input", (e) => {
+    applyTextScale(e.target.value, true);
+  });
+
+  for (const btn of document.querySelectorAll("[data-cell-spacing]")) {
+    btn.addEventListener("click", () => {
+      applyCellSpacing(btn.dataset.cellSpacing, true);
+    });
+  }
+
+  document.getElementById("resetTypographyBtn")?.addEventListener("click", () => {
+    applyTextScale(1, true);
+    applyCellSpacing("normal", true);
+    showToast("اندازه متن و فاصله‌ها به حالت استاندارد بازگشت.");
+  });
+
   for (const option of document.querySelectorAll("[data-print-size]")) {
     if (option.tagName !== "BUTTON") continue;
     option.addEventListener("click", () => {
@@ -1310,26 +1527,27 @@ function wireStudioEvents() {
   // Smart one-click preset: picks bw-pro + IBM Plex + ideal layout for current paper size
   document.getElementById("studioSmartBwBtn")?.addEventListener("click", () => {
     const sizeKey = document.body.dataset.printSize || "poster";
-    const idealLayout = sizeKey === "a4" || sizeKey === "a3" || sizeKey === "a2" ? "monthly-cards" : "swiss-clean";
+    const idealLayout = sizeKey === "a4" || sizeKey === "a3" || sizeKey === "a2" ? "monthly-cards" : "readable-annual";
     applyPosterTheme("bw-pro", true);
     applyPosterFont("plex", true);
     applyPosterLayout(idealLayout, true);
     printOpts.inkBoost = true;
-    printOpts.printLegend = idealLayout !== "monthly-cards";
+    printOpts.printLegend = false;
     savePrintOpts();
     applyPrintOptions();
     showToast(
       idealLayout === "monthly-cards"
         ? "ترکیب بهینه سیاه‌وسفید (کارت‌های ۱۲ ماه + IBM Plex) فعال شد."
-        : "ترکیب بهینه سیاه‌وسفید (سوئیسی + IBM Plex) فعال شد.",
+        : "ترکیب بهینه سیاه‌وسفید (بازطراحی بزرگ‌خوان + IBM Plex) فعال شد.",
     );
   });
 
   // Quick toner-saving B&W print preserving user's chosen layout & font
   document.getElementById("studioPrintBwBtn")?.addEventListener("click", () => {
+    const curLayout = document.body.dataset.posterLayout || "classic-grid";
     applyPosterTheme("bw-pro", true);
     printOpts.inkBoost = true;
-    printOpts.printLegend = (document.body.dataset.posterLayout || "classic-grid") !== "monthly-cards";
+    printOpts.printLegend = curLayout !== "monthly-cards" && curLayout !== "readable-annual";
     savePrintOpts();
     applyPrintOptions();
     closeStudioDrawer();
@@ -1343,6 +1561,8 @@ async function init() {
   applyPosterTheme(readLocal(STORAGE_POSTER_THEME, "classic"), false);
   applyPosterFont(readLocal(STORAGE_POSTER_FONT, "vazirmatn"), false);
   applyPosterLayout(readLocal(STORAGE_POSTER_LAYOUT, "classic-grid"), false);
+  applyTextScale(readLocal(STORAGE_TEXT_SCALE, "1"), false);
+  applyCellSpacing(readLocal(STORAGE_CELL_SPACING, "normal"), false);
   currentTodayKey = detectTodaySolarKey();
 
   const data = await loadCalendarData();

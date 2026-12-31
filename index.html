@@ -216,6 +216,18 @@
                 </span>
               </button>
 
+              <button type="button" class="layout-card" data-poster-layout="readable-annual" aria-pressed="false">
+                <span class="lc-thumb lc-readable" aria-hidden="true">
+                  <i class="lc-rd-head"></i>
+                  <i class="lc-rd-body"></i>
+                  <i class="lc-rd-body"></i>
+                </span>
+                <span class="lc-copy">
+                  <strong>بازطراحی بزرگ‌خوان <em>جدید · خواناترین سالانه</em></strong>
+                  <small>فضای ۲۲٪ بزرگ‌تر هر خانه، عدد و مناسبت تا ۴۶٪ درشت‌تر، چیدمان افقی تمیز و راهنمای داخلی</small>
+                </span>
+              </button>
+
               <button type="button" class="layout-card" data-poster-layout="swiss-clean" aria-pressed="false">
                 <span class="lc-thumb lc-swiss" aria-hidden="true">
                   <i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i><i class="lc-bar"></i>
@@ -296,7 +308,33 @@
             </div>
           </section>
 
-          <!-- 3. Theme Cards -->
+          <!-- 3. Fine-Tuning: Text Scale & Cell Spacing (non-destructive; defaults keep current look intact) -->
+          <section class="studio-section">
+            <div class="drawer-section-head">
+              <h3 class="drawer-section-title">تنظیم دقیق اندازه متن و فاصله‌ها</h3>
+              <button type="button" class="mini-reset-btn" id="resetTypographyBtn">بازنشانی</button>
+            </div>
+            <div class="tune-box">
+              <label class="tune-slider-row" for="optTextScale">
+                <span class="tune-label-line">
+                  <strong>مقیاس نوشته‌های داخل تقویم</strong>
+                  <em id="textScaleVal" dir="ltr">100%</em>
+                </span>
+                <input type="range" id="optTextScale" min="0.85" max="1.35" step="0.05" value="1" />
+              </label>
+
+              <div class="tune-spacing-row">
+                <strong>فاصله و تراکم خانه‌ها</strong>
+                <div class="spacing-pills" role="group" aria-label="فاصله و تراکم خانه‌ها">
+                  <button type="button" class="sp-pill" data-cell-spacing="compact" aria-pressed="false">فشرده</button>
+                  <button type="button" class="sp-pill is-active" data-cell-spacing="normal" aria-pressed="true">استاندارد</button>
+                  <button type="button" class="sp-pill" data-cell-spacing="relaxed" aria-pressed="false">باز</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Theme Cards -->
           <section class="studio-section">
             <h3 class="drawer-section-title">تم ظاهری پوستر (نمایش و چاپ)</h3>
             <div class="theme-grid">
