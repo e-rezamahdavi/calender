@@ -24,14 +24,32 @@ const seasons = [
   { name: "WINTER", fa: "زمستان", startMonth: 10, color: "#3568A8" },
 ];
 
+const POSTER_THEMES = {
+  classic: { label: "رنگی کلاسیک" },
+  "bw-pro": { label: "سیاه‌وسفید حرفه‌ای" },
+  "bw-bold": { label: "سیاه‌وسفید پوستری" },
+  ocean: { label: "اقیانوس φ Cloud" },
+  warm: { label: "گرم و مینیمال" },
+};
+
 const PAPER_SIZES = {
   poster: { w: 930, h: 500, label: "930×500 mm" },
+  xl: { w: 1200, h: 650, label: "1200×650 mm" },
+  b1: { w: 1000, h: 700, label: "1000×700 mm" },
+  a0: { w: 1189, h: 841, label: "1189×841 mm" },
   a1: { w: 841, h: 594, label: "841×594 mm" },
   a2: { w: 594, h: 420, label: "594×420 mm" },
   a3: { w: 420, h: 297, label: "420×297 mm" },
+  a4: { w: 297, h: 210, label: "297×210 mm" },
 };
 
-const THEME_STORAGE_KEY = "phicloud_theme";
+const BASE_POSTER_W_MM = 930;
+const BASE_POSTER_H_MM = 500;
+
+const STORAGE_UI_THEME = "phicloud_theme";
+const STORAGE_POSTER_THEME = "phi_calendar.v1.poster_theme";
+const STORAGE_PRINT_SIZE = "phi_calendar.v1.print_size";
+const STORAGE_PRINT_OPTS = "phi_calendar.v1.print_opts";
 
 let zoomMultiplier = 1;
 let currentTodayKey = "";
@@ -41,12 +59,56 @@ let selectedDay = null;
 let quickAddType = "deadline";
 let toastTimer = null;
 
+let printOpts = {
+  inkBoost: false,
+  printLegend: false,
+  cropMarks: false,
+  noteLines: false,
+};
+
 function toFa(value) {
   return String(value).replace(/[0-9]/g, (digit) => persianDigits[Number(digit)]);
 }
 
 function toLatinDigits(str) {
   return String(str).replace(/[۰-۹]/g, (d) => String(persianDigits.indexOf(d)));
+}
+
+function readLocal(key, fallback = null) {
+  try {
+    const v = window.localStorage.getItem(key);
+    return v !== null ? v : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocal(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function loadPrintOpts() {
+  try {
+    const parsed = JSON.parse(readLocal(STORAGE_PRINT_OPTS, "{}"));
+    if (parsed && typeof parsed === "object") {
+      printOpts = {
+        inkBoost: Boolean(parsed.inkBoost),
+        printLegend: Boolean(parsed.printLegend),
+        cropMarks: Boolean(parsed.cropMarks),
+        noteLines: Boolean(parsed.noteLines),
+      };
+    }
+  } catch {
+    // Ignore malformed JSON
+  }
+}
+
+function savePrintOpts() {
+  writeLocal(STORAGE_PRINT_OPTS, JSON.stringify(printOpts));
 }
 
 function formatDurationFa(totalMin) {
@@ -97,16 +159,155 @@ function element(tag, className, text) {
   return node;
 }
 
+/* === Theme & Print Studio Engine === */
+function applyPosterTheme(themeKey, persist = true) {
+  const safe = POSTER_THEMES[themeKey] ? themeKey : "classic";
+  document.body.dataset.posterTheme = safe;
+
+  const badge = document.getElementById("activeThemeBadge");
+  if (badge) badge.textContent = POSTER_THEMES[safe].label;
+
+  for (const btn of document.querySelectorAll("[data-poster-theme]")) {
+    const active = btn.dataset.posterTheme === safe;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  }
+
+  // Automatically suggest crisp print legend when switching to B&W Pro if not yet customized
+  if (persist) {
+    writeLocal(STORAGE_POSTER_THEME, safe);
+  }
+}
+
+function applyPrintOptions() {
+  document.body.classList.toggle("opt-ink-boost", printOpts.inkBoost);
+  document.body.classList.toggle("opt-print-legend", printOpts.printLegend);
+  document.body.classList.toggle("opt-crop-marks", printOpts.cropMarks);
+  document.body.classList.toggle("opt-note-lines", printOpts.noteLines);
+
+  const elInk = document.getElementById("optInkBoost");
+  const elLeg = document.getElementById("optPrintLegend");
+  const elCrop = document.getElementById("optCropMarks");
+  const elNote = document.getElementById("optNoteLines");
+  if (elInk) elInk.checked = printOpts.inkBoost;
+  if (elLeg) elLeg.checked = printOpts.printLegend;
+  if (elCrop) elCrop.checked = printOpts.cropMarks;
+  if (elNote) elNote.checked = printOpts.noteLines;
+
+  updatePrintPageStyle(document.body.dataset.printSize || "poster");
+  fitSheet();
+}
+
+function updatePrintSize(size, persist = true) {
+  const safe = PAPER_SIZES[size] ? size : "poster";
+  document.body.dataset.printSize = safe;
+  if (persist) writeLocal(STORAGE_PRINT_SIZE, safe);
+
+  const dim = document.getElementById("sizeDim");
+  if (dim) dim.textContent = PAPER_SIZES[safe].label;
+
+  for (const option of document.querySelectorAll("[data-print-size]")) {
+    if (option.tagName !== "BUTTON") continue;
+    const active = option.dataset.printSize === safe;
+    option.classList.toggle("is-active", active);
+    option.setAttribute("aria-pressed", String(active));
+  }
+
+  updatePrintPageStyle(safe);
+}
+
+function updatePrintPageStyle(size) {
+  const meta = PAPER_SIZES[size] || PAPER_SIZES.poster;
+  // Reserve subtle bleed margin when crop marks are active so trim lines are never cut off
+  const marginMm = printOpts.cropMarks ? 12 : 0;
+  const usableW = Math.max(100, meta.w - marginMm * 2);
+  const usableH = Math.max(100, meta.h - marginMm * 2);
+  const scale = Math.min(usableW / BASE_POSTER_W_MM, usableH / BASE_POSTER_H_MM);
+
+  document.documentElement.style.setProperty("--print-page-width", `${meta.w}mm`);
+  document.documentElement.style.setProperty("--print-page-height", `${meta.h}mm`);
+  document.documentElement.style.setProperty("--print-scale", scale.toFixed(5));
+
+  let style = document.getElementById("dynamicPrintPage");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "dynamicPrintPage";
+    document.head.append(style);
+  }
+  style.textContent = `@page { size: ${meta.w}mm ${meta.h}mm; margin: 0; }`;
+}
+
+function applyUiTheme(theme) {
+  const safe = theme === "light" ? "light" : "dark";
+  document.body.dataset.uiTheme = safe;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", safe === "light" ? "#e9eef4" : "#080b12");
+  writeLocal(STORAGE_UI_THEME, safe);
+}
+
+function openStudioDrawer() {
+  const el = document.getElementById("studioModal");
+  if (!el) return;
+  el.hidden = false;
+  document.getElementById("studioBtn")?.setAttribute("aria-expanded", "true");
+  document.getElementById("studioClose")?.focus();
+}
+
+function closeStudioDrawer() {
+  const el = document.getElementById("studioModal");
+  if (!el) return;
+  el.hidden = true;
+  document.getElementById("studioBtn")?.setAttribute("aria-expanded", "false");
+}
+
+function fitSheet() {
+  const stage = document.getElementById("stage");
+  const paperMat = document.getElementById("paperMat");
+  const wrap = document.getElementById("sheetWrap");
+  const sheet = document.getElementById("calendarSheet");
+  if (!stage || !paperMat || !wrap || !sheet || window.matchMedia("print").matches) {
+    return;
+  }
+
+  const cs = window.getComputedStyle(stage);
+  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const availableWidth = Math.max(260, stage.clientWidth - padX - 4);
+
+  const sizeKey = document.body.dataset.printSize || "poster";
+  const paper = PAPER_SIZES[sizeKey] || PAPER_SIZES.poster;
+  const aspect = paper.h / paper.w;
+
+  const baseSheetW = sheet.offsetWidth || 3515;
+  const baseSheetH = sheet.offsetHeight || 1890;
+
+  const bleedFactor = printOpts.cropMarks ? 0.96 : 1;
+  const fitScale = Math.min(1, (availableWidth * bleedFactor) / baseSheetW);
+  const scale = fitScale * zoomMultiplier;
+
+  const scaledSheetW = Math.round(baseSheetW * scale);
+  const scaledSheetH = Math.round(baseSheetH * scale);
+
+  document.documentElement.style.setProperty("--sheet-scale", String(scale));
+  wrap.style.width = `${scaledSheetW}px`;
+  wrap.style.height = `${scaledSheetH}px`;
+
+  if (sizeKey === "poster" && !printOpts.cropMarks) {
+    paperMat.style.width = `${scaledSheetW}px`;
+    paperMat.style.height = `${scaledSheetH}px`;
+  } else {
+    const extraPad = printOpts.cropMarks ? 28 : 0;
+    const matW = scaledSheetW + extraPad;
+    const matH = Math.max(scaledSheetH + extraPad, Math.round(matW * aspect));
+    paperMat.style.width = `${matW}px`;
+    paperMat.style.height = `${matH}px`;
+  }
+}
+
+/* === Calendar Data & Rendering === */
 async function loadCalendarData() {
-  if (window.CALENDAR_1405_DATA) {
-    return window.CALENDAR_1405_DATA;
-  }
-
+  if (window.CALENDAR_1405_DATA) return window.CALENDAR_1405_DATA;
   const response = await fetch("./events-1405.json", { cache: "no-cache" });
-  if (!response.ok) {
-    throw new Error(`Cannot load events-1405.json: HTTP ${response.status}`);
-  }
-
+  if (!response.ok) throw new Error(`Cannot load events-1405.json: HTTP ${response.status}`);
   const data = await response.json();
   if (!data || data.schema_version !== 2 || !Array.isArray(data.months) || !Array.isArray(data.days)) {
     throw new Error("events-1405.json must use schema_version 2 with months and days arrays.");
@@ -160,9 +361,7 @@ function renderPlannerDrawerSection(day) {
   contentBox.hidden = false;
 
   const dayData = sync.getDayData(day);
-  if (openLink) {
-    openLink.href = `${snap.plannerUrl}/?date=${encodeURIComponent(dayData.isoDate)}`;
-  }
+  if (openLink) openLink.href = `${snap.plannerUrl}/?date=${encodeURIComponent(dayData.isoDate)}`;
 
   if (sourcePill) {
     if (!dayData.hasState) {
@@ -196,7 +395,6 @@ function renderPlannerDrawerSection(day) {
     }
   }
 
-  // Deadlines
   if (dlWrap && dlList) {
     dlList.textContent = "";
     dlWrap.hidden = dayData.deadlines.length === 0;
@@ -231,7 +429,6 @@ function renderPlannerDrawerSection(day) {
     }
   }
 
-  // Timeline events
   evList.textContent = "";
   if (!dayData.hasState) {
     evList.append(
@@ -266,7 +463,6 @@ function renderPlannerDrawerSection(day) {
     }
   }
 
-  // Tasks
   if (tkWrap && tkList) {
     tkList.textContent = "";
     tkWrap.hidden = dayData.tasks.length === 0;
@@ -327,12 +523,9 @@ function openDayModal(day, isToday) {
   if (allEvents.length === 0) {
     eventsList.append(element("li", "planner-empty-line", "مناسبت رسمی خاصی برای این روز ثبت نشده است."));
   } else {
-    for (const ev of allEvents) {
-      eventsList.append(element("li", "", ev));
-    }
+    for (const ev of allEvents) eventsList.append(element("li", "", ev));
   }
 
-  // Collapse quick-add form cleanly each time a new day opens
   const qaForm = document.getElementById("quickAddForm");
   if (qaForm) qaForm.hidden = true;
 
@@ -352,18 +545,15 @@ function openSyncModal() {
   if (!modal) return;
   updateSyncUI();
   modal.hidden = false;
-  const syncBtn = document.getElementById("syncBtn");
-  if (syncBtn) syncBtn.setAttribute("aria-expanded", "true");
+  document.getElementById("syncBtn")?.setAttribute("aria-expanded", "true");
 }
 
 function closeSyncModal() {
   const modal = document.getElementById("syncModal");
   if (modal) modal.hidden = true;
-  const syncBtn = document.getElementById("syncBtn");
-  if (syncBtn) syncBtn.setAttribute("aria-expanded", "false");
+  document.getElementById("syncBtn")?.setAttribute("aria-expanded", "false");
 }
 
-/* === Render Synced Indicator Pips on Poster Day Cells === */
 function refreshPosterIndicators() {
   const sync = window.phiPlannerSync;
   if (!sync) return;
@@ -374,10 +564,8 @@ function refreshPosterIndicators() {
   if (legend) legend.hidden = !(snap.session && snap.state);
 
   for (const [key, cell] of dayCellElements.entries()) {
-    const oldStrip = cell.querySelector(".planner-cell-strip");
-    if (oldStrip) oldStrip.remove();
-    const oldPrintDl = cell.querySelector(".planner-print-dl");
-    if (oldPrintDl) oldPrintDl.remove();
+    cell.querySelector(".planner-cell-strip")?.remove();
+    cell.querySelector(".planner-print-dl")?.remove();
 
     if (!snap.session || !snap.state) continue;
     const day = calendarDaysByKey.get(key);
@@ -408,8 +596,7 @@ function refreshPosterIndicators() {
     }
 
     if (upcomingDl.length > 0) {
-      const tag = element("div", "planner-print-dl", `● ${upcomingDl[0].title}`);
-      cell.append(tag);
+      cell.append(element("div", "planner-print-dl", `● ${upcomingDl[0].title}`));
     }
   }
 }
@@ -427,7 +614,8 @@ function updateSyncUI() {
   const emailEl = document.getElementById("syncAccountEmail");
   const livePill = document.getElementById("syncLivePill");
   const lastMeta = document.getElementById("syncLastMeta");
-  const printToggle = document.getElementById("printDeadlinesToggle");
+  const printToggleA = document.getElementById("printDeadlinesToggle");
+  const printToggleB = document.getElementById("optPrintDeadlines");
 
   if (dot) {
     dot.className = "sync-dot";
@@ -438,9 +626,9 @@ function updateSyncUI() {
   }
 
   if (btnLabel) {
-    if (!snap.session) btnLabel.textContent = "اتصال به φPlanner";
-    else if (snap.status === "syncing") btnLabel.textContent = "در حال همگام‌سازی...";
-    else if (snap.status === "error") btnLabel.textContent = "خطای همگام‌سازی";
+    if (!snap.session) btnLabel.textContent = "φPlanner";
+    else if (snap.status === "syncing") btnLabel.textContent = "همگام‌سازی...";
+    else if (snap.status === "error") btnLabel.textContent = "خطای همگام";
     else btnLabel.textContent = snap.realtimeConnected ? "همگام · زنده" : "همگام";
   }
 
@@ -455,9 +643,8 @@ function updateSyncUI() {
       livePill.classList.toggle("is-live", snap.realtimeConnected);
     }
     if (lastMeta) {
-      if (snap.lastError) {
-        lastMeta.textContent = `خطا: ${snap.lastError}`;
-      } else if (snap.lastSyncedAt) {
+      if (snap.lastError) lastMeta.textContent = `خطا: ${snap.lastError}`;
+      else if (snap.lastSyncedAt) {
         const dt = new Date(snap.lastSyncedAt);
         const timeStr = Number.isNaN(dt.getTime()) ? "" : dt.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
         lastMeta.textContent = `آخرین همگام‌سازی: ${timeStr}`;
@@ -465,8 +652,10 @@ function updateSyncUI() {
         lastMeta.textContent = "آماده همگام‌سازی دوطرفه با φPlanner.";
       }
     }
-    if (printToggle) printToggle.checked = Boolean(snap.printDeadlines);
   }
+
+  if (printToggleA) printToggleA.checked = Boolean(snap.printDeadlines);
+  if (printToggleB) printToggleB.checked = Boolean(snap.printDeadlines);
 
   refreshPosterIndicators();
 
@@ -637,94 +826,6 @@ function renderCalendar(data) {
   }
 }
 
-function updatePrintSize(size) {
-  const safe = PAPER_SIZES[size] ? size : "poster";
-  document.body.dataset.printSize = safe;
-  updatePrintPageStyle(safe);
-  const dim = document.getElementById("sizeDim");
-  if (dim) dim.textContent = PAPER_SIZES[safe].label;
-
-  for (const option of document.querySelectorAll(".size-option")) {
-    const active = option.dataset.printSize === safe;
-    option.classList.toggle("is-active", active);
-    option.setAttribute("aria-pressed", String(active));
-  }
-}
-
-function updatePrintPageStyle(size) {
-  const meta = PAPER_SIZES[size] || PAPER_SIZES.poster;
-  let style = document.getElementById("dynamicPrintPage");
-  if (!style) {
-    style = document.createElement("style");
-    style.id = "dynamicPrintPage";
-    document.head.append(style);
-  }
-  style.textContent = `@page { size: ${meta.w}mm ${meta.h}mm; margin: 0; }`;
-}
-
-function applyTheme(theme) {
-  const safe = theme === "light" ? "light" : "dark";
-  document.body.dataset.uiTheme = safe;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", safe === "light" ? "#eef2f6" : "#080b12");
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, safe);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function fitSheet() {
-  const stage = document.getElementById("stage");
-  const paperMat = document.getElementById("paperMat");
-  const wrap = document.getElementById("sheetWrap");
-  const sheet = document.getElementById("calendarSheet");
-  if (!stage || !paperMat || !wrap || !sheet || window.matchMedia("print").matches) {
-    return;
-  }
-
-  const cs = window.getComputedStyle(stage);
-  const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const availableWidth = Math.max(260, stage.clientWidth - padX - 4);
-
-  const sizeKey = document.body.dataset.printSize || "poster";
-  const paper = PAPER_SIZES[sizeKey] || PAPER_SIZES.poster;
-  const aspect = paper.h / paper.w;
-
-  const baseSheetW = sheet.offsetWidth || 3515;
-  const baseSheetH = sheet.offsetHeight || 1890;
-
-  const fitScale = Math.min(1, availableWidth / baseSheetW);
-  const scale = fitScale * zoomMultiplier;
-
-  const scaledSheetW = Math.round(baseSheetW * scale);
-  const scaledSheetH = Math.round(baseSheetH * scale);
-
-  document.documentElement.style.setProperty("--sheet-scale", String(scale));
-  wrap.style.width = `${scaledSheetW}px`;
-  wrap.style.height = `${scaledSheetH}px`;
-
-  if (sizeKey === "poster") {
-    paperMat.style.width = `${scaledSheetW}px`;
-    paperMat.style.height = `${scaledSheetH}px`;
-  } else {
-    const matW = scaledSheetW;
-    const matH = Math.max(scaledSheetH, Math.round(matW * aspect));
-    paperMat.style.width = `${matW}px`;
-    paperMat.style.height = `${matH}px`;
-  }
-}
-
-function readInitialTheme() {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "light" || saved === "dark") return saved;
-  } catch {
-    // Ignore storage errors
-  }
-  return "dark";
-}
-
 function wireSyncEvents() {
   const sync = window.phiPlannerSync;
   if (!sync) return;
@@ -774,10 +875,13 @@ function wireSyncEvents() {
     showToast("برنامه به‌روزرسانی شد.");
   });
 
-  document.getElementById("printDeadlinesToggle")?.addEventListener("change", (e) => {
-    sync.setPrintDeadlines(Boolean(e.target.checked));
-    showToast(e.target.checked ? "نمایش موعدهای φPlanner روی چاپ فعال شد." : "موعدها از چاپ پنهان شدند.");
-  });
+  const handlePrintDlToggle = (checked) => {
+    sync.setPrintDeadlines(Boolean(checked));
+    showToast(checked ? "نمایش موعدهای φPlanner روی چاپ فعال شد." : "موعدها از چاپ پنهان شدند.");
+  };
+
+  document.getElementById("printDeadlinesToggle")?.addEventListener("change", (e) => handlePrintDlToggle(e.target.checked));
+  document.getElementById("optPrintDeadlines")?.addEventListener("change", (e) => handlePrintDlToggle(e.target.checked));
 
   document.getElementById("syncSignOutBtn")?.addEventListener("click", () => {
     sync.signOut();
@@ -841,28 +945,84 @@ function wireSyncEvents() {
   });
 }
 
+function wireStudioEvents() {
+  document.getElementById("studioBtn")?.addEventListener("click", openStudioDrawer);
+  document.getElementById("studioClose")?.addEventListener("click", closeStudioDrawer);
+  document.getElementById("studioModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "studioModal") closeStudioDrawer();
+  });
+
+  for (const btn of document.querySelectorAll("[data-poster-theme]")) {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.posterTheme;
+      applyPosterTheme(next, true);
+      if (next === "bw-pro") {
+        showToast("تم سیاه‌وسفید کم‌مصرف فعال شد — تمام تفاوت‌ها با هاشور و کنتراست حفظ می‌شوند.");
+      }
+    });
+  }
+
+  for (const option of document.querySelectorAll("[data-print-size]")) {
+    if (option.tagName !== "BUTTON") continue;
+    option.addEventListener("click", () => {
+      updatePrintSize(option.dataset.printSize, true);
+      fitSheet();
+    });
+  }
+
+  const bindToggle = (id, key) => {
+    document.getElementById(id)?.addEventListener("change", (e) => {
+      printOpts[key] = Boolean(e.target.checked);
+      savePrintOpts();
+      applyPrintOptions();
+    });
+  };
+
+  bindToggle("optInkBoost", "inkBoost");
+  bindToggle("optPrintLegend", "printLegend");
+  bindToggle("optCropMarks", "cropMarks");
+  bindToggle("optNoteLines", "noteLines");
+
+  document.getElementById("studioPrintCurrentBtn")?.addEventListener("click", () => {
+    closeStudioDrawer();
+    window.setTimeout(() => window.print(), 80);
+  });
+
+  // One-click toner-saving B&W print (preserves inkBoost + legend cleanly!)
+  document.getElementById("studioPrintBwBtn")?.addEventListener("click", () => {
+    applyPosterTheme("bw-pro", true);
+    printOpts.inkBoost = true;
+    printOpts.printLegend = true;
+    savePrintOpts();
+    applyPrintOptions();
+    closeStudioDrawer();
+    window.setTimeout(() => window.print(), 120);
+  });
+}
+
 async function init() {
-  applyTheme(readInitialTheme());
+  applyUiTheme(readLocal(STORAGE_UI_THEME, "dark"));
+  loadPrintOpts();
+  applyPosterTheme(readLocal(STORAGE_POSTER_THEME, "classic"), false);
   currentTodayKey = detectTodaySolarKey();
 
   const data = await loadCalendarData();
   renderCalendar(data);
-  updatePrintSize(document.body.dataset.printSize || "poster");
+  updatePrintSize(readLocal(STORAGE_PRINT_SIZE, "poster"), false);
+  applyPrintOptions();
   fitSheet();
+  wireStudioEvents();
   wireSyncEvents();
 
   document.getElementById("todayJumpBtn")?.addEventListener("click", () => {
     const today = currentTodayKey ? calendarDaysByKey.get(currentTodayKey) : null;
-    if (today) {
-      openDayModal(today, true);
-    } else {
-      showToast("تاریخ امروز خارج از سال ۱۴۰۵ است.", true);
-    }
+    if (today) openDayModal(today, true);
+    else showToast("تاریخ امروز خارج از سال ۱۴۰۵ است.", true);
   });
 
   document.getElementById("printButton").addEventListener("click", () => window.print());
   document.getElementById("themeToggleBtn").addEventListener("click", () => {
-    applyTheme(document.body.dataset.uiTheme === "dark" ? "light" : "dark");
+    applyUiTheme(document.body.dataset.uiTheme === "dark" ? "light" : "dark");
   });
 
   document.getElementById("zoomInBtn").addEventListener("click", () => {
@@ -878,13 +1038,6 @@ async function init() {
     fitSheet();
   });
 
-  for (const option of document.querySelectorAll(".size-option")) {
-    option.addEventListener("click", () => {
-      updatePrintSize(option.dataset.printSize);
-      fitSheet();
-    });
-  }
-
   document.getElementById("dayModalClose").addEventListener("click", closeDayModal);
   document.getElementById("dayModal").addEventListener("click", (e) => {
     if (e.target.id === "dayModal") closeDayModal();
@@ -892,6 +1045,7 @@ async function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeDayModal();
+      closeStudioDrawer();
       closeSyncModal();
     }
   });

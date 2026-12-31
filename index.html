@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="φCalendar — تقویم سالانه ۱۴۰۵ هجری شمسی با تاریخ‌های میلادی و قمری، مناسبت‌های رسمی، چاپ رنگی استاندارد و همگام‌سازی زنده با φPlanner."
+      content="φCalendar — تقویم پوستری سالانه ۱۴۰۵ هجری شمسی با ۵ تم رنگی و سیاه‌وسفید حرفه‌ای کم‌مصرف، خروجی برداری چاپ بزرگ (A4 تا A0 و 120×65) و همگام‌سازی زنده با φPlanner."
     />
-    <meta property="og:title" content="φCalendar — تقویم سالانه ۱۴۰۵" />
+    <meta property="og:title" content="φCalendar — تقویم ۱۴۰۵ و استودیوی چاپ" />
     <meta
       property="og:description"
-      content="Annual 1405 Jalali poster calendar with Gregorian & Hijri dates, official holidays, print-ready sizes, and live φPlanner sync."
+      content="Printable 1405 Jalali annual poster calendar with classic color, ultra-crisp toner-saving B&W themes, large-format A4–A0/XL print studio, and live φPlanner sync."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://c.phicloud.ir/" />
@@ -23,7 +23,7 @@
     <script src="./planner-sync.js" defer></script>
     <script src="./calendar.js" defer></script>
   </head>
-  <body data-print-size="poster" data-ui-theme="dark">
+  <body data-print-size="poster" data-ui-theme="dark" data-poster-theme="classic">
     <header class="app-toolbar">
       <div class="toolbar-start">
         <div class="brand" dir="ltr">
@@ -47,7 +47,7 @@
           </svg>
           <strong>φCalendar</strong>
         </div>
-        <span class="brand-sub">تقویم ۱۴۰۵</span>
+        <span class="brand-sub">۱۴۰۵</span>
         <nav class="eco-links" aria-label="اکوسیستم φ Cloud">
           <a href="https://phicloud.ir/" class="eco-link" dir="ltr">φ Cloud</a>
           <a href="https://p.phicloud.ir/" class="eco-link" dir="ltr">φPlanner</a>
@@ -55,37 +55,45 @@
       </div>
 
       <div class="toolbar-actions">
+        <!-- Quick Poster Theme Swatches (1-click instant switch) -->
+        <div class="swatch-strip" role="group" aria-label="انتخاب سریع تم پوستر">
+          <button type="button" class="swatch-btn is-active" data-poster-theme="classic" title="رنگی کلاسیک (پیش‌فرض)" aria-label="تم رنگی کلاسیک" aria-pressed="true">
+            <span class="sw sw-classic"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-poster-theme="bw-pro" title="سیاه‌وسفید حرفه‌ای (کم‌مصرف برای چاپ ارزان)" aria-label="تم سیاه‌وسفید حرفه‌ای" aria-pressed="false">
+            <span class="sw sw-bw-pro"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-poster-theme="bw-bold" title="سیاه‌وسفید پوستری (کنتراست بالا)" aria-label="تم سیاه‌وسفید پوستری" aria-pressed="false">
+            <span class="sw sw-bw-bold"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-poster-theme="ocean" title="تم φ Cloud (آبی و فیروزه‌ای)" aria-label="تم اقیانوس φ Cloud" aria-pressed="false">
+            <span class="sw sw-ocean"></span>
+          </button>
+          <button type="button" class="swatch-btn" data-poster-theme="warm" title="گرم و مینیمال (کاغذ عاجی)" aria-label="تم گرم و مینیمال" aria-pressed="false">
+            <span class="sw sw-warm"></span>
+          </button>
+        </div>
+
         <button type="button" class="sync-pill" id="syncBtn" aria-haspopup="dialog" aria-expanded="false">
           <i class="sync-dot" id="syncDot" aria-hidden="true"></i>
           <span id="syncBtnLabel">اتصال به φPlanner</span>
         </button>
 
-        <button type="button" class="zoom-fit-btn today-jump-btn" id="todayJumpBtn" title="باز کردن برنامه امروز">
-          امروز
+        <button type="button" class="tool-pill" id="todayJumpBtn" title="باز کردن برنامه امروز">امروز</button>
+
+        <button type="button" class="tool-pill studio-trigger" id="studioBtn" aria-haspopup="dialog" aria-expanded="false" title="استودیوی چاپ و تنظیمات تم">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+          </svg>
+          <span>تم و چاپ</span>
         </button>
-
-        <div class="size-wrap">
-          <div class="size-switcher" role="group" aria-label="سایز چاپ">
-            <button type="button" class="size-option is-active" data-print-size="poster" aria-pressed="true" dir="ltr">93×50</button>
-            <button type="button" class="size-option" data-print-size="a1" aria-pressed="false">A1</button>
-            <button type="button" class="size-option" data-print-size="a2" aria-pressed="false">A2</button>
-            <button type="button" class="size-option" data-print-size="a3" aria-pressed="false">A3</button>
-          </div>
-          <span class="size-dim" id="sizeDim" dir="ltr">930×500 mm</span>
-        </div>
-
-        <div class="zoom-controls" role="group" aria-label="بزرگ‌نمایی نمایش">
-          <button type="button" class="icon-btn" id="zoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">−</button>
-          <button type="button" class="zoom-fit-btn" id="zoomFitBtn" title="تنظیم با عرض صفحه">تناسب</button>
-          <button type="button" class="icon-btn" id="zoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">+</button>
-        </div>
 
         <button
           type="button"
           class="icon-btn"
           id="themeToggleBtn"
-          title="تغییر تم روشن / تیره"
-          aria-label="تغییر تم روشن / تیره"
+          title="تغییر تم محیط کار (روشن / تیره)"
+          aria-label="تغییر تم محیط کار"
         >
           <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
@@ -96,7 +104,7 @@
           </svg>
         </button>
 
-        <button class="print-button" id="printButton" type="button" title="چاپ تقویم" aria-label="چاپ تقویم">
+        <button class="print-button" id="printButton" type="button" title="چاپ پوستر با تم و ابعاد فعلی" aria-label="چاپ تقویم">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 9V3h12v6" />
             <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
@@ -108,23 +116,226 @@
       </div>
     </header>
 
-    <div class="stage-hint" aria-hidden="true">
-      برای مشاهده مناسبت‌ها و برنامه <bdi dir="ltr">φPlanner</bdi> هر روز، روی آن کلیک کنید · <span id="todayLabel"></span>
-      <span class="hint-legend" id="syncLegend" hidden>
-        · <i class="leg-dot is-ev"></i> رویداد برنامه
-        · <i class="leg-dot is-dl"></i> موعد / امتحان
-      </span>
+    <!-- Compact Sub-strip: Active Print Spec + Quick Size Switch + Zoom + Today -->
+    <div class="stage-bar">
+      <div class="stage-bar-info">
+        <span class="spec-chip is-theme" id="activeThemeBadge">رنگی کلاسیک</span>
+        <span class="spec-chip" id="sizeDim" dir="ltr">930×500 mm</span>
+        <span class="spec-chip is-vector" dir="ltr" title="تمام اجزا برداری هستند و در هر ابعادی بدون افت کیفیت چاپ می‌شوند">Vector · ∞ DPI</span>
+        <span class="today-chip" id="todayLabel"></span>
+        <span class="hint-legend" id="syncLegend" hidden>
+          <i class="leg-dot is-ev"></i> رویداد
+          <i class="leg-dot is-dl"></i> موعد
+        </span>
+      </div>
+
+      <div class="stage-bar-controls">
+        <div class="size-switcher" role="group" aria-label="انتخاب سریع سایز چاپ">
+          <button type="button" class="size-option is-active" data-print-size="poster" aria-pressed="true" dir="ltr">93×50</button>
+          <button type="button" class="size-option" data-print-size="b1" aria-pressed="false" dir="ltr">100×70</button>
+          <button type="button" class="size-option" data-print-size="a0" aria-pressed="false" dir="ltr">A0</button>
+          <button type="button" class="size-option" data-print-size="a1" aria-pressed="false" dir="ltr">A1</button>
+          <button type="button" class="size-option" data-print-size="a2" aria-pressed="false" dir="ltr">A2</button>
+          <button type="button" class="size-option" data-print-size="a3" aria-pressed="false" dir="ltr">A3</button>
+          <button type="button" class="size-option" data-print-size="a4" aria-pressed="false" dir="ltr">A4</button>
+        </div>
+
+        <div class="zoom-controls" role="group" aria-label="بزرگ‌نمایی نمایش">
+          <button type="button" class="zoom-btn" id="zoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">−</button>
+          <button type="button" class="zoom-btn zoom-fit" id="zoomFitBtn" title="تنظیم با عرض صفحه">تناسب</button>
+          <button type="button" class="zoom-btn" id="zoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">+</button>
+        </div>
+      </div>
     </div>
 
     <main class="stage" id="stage">
       <div class="paper-mat" id="paperMat">
+        <!-- Corner trim/crop marks (visible on screen & print when enabled) -->
+        <div class="crop-marks" id="cropMarks" aria-hidden="true">
+          <i class="cm cm-tl"></i>
+          <i class="cm cm-tr"></i>
+          <i class="cm cm-bl"></i>
+          <i class="cm cm-br"></i>
+        </div>
+
         <div class="sheet-wrap" id="sheetWrap">
           <section class="sheet" id="calendarSheet" aria-label="تقویم سالانه ۱۴۰۵">
             <section class="calendar-shell" id="calendarGrid"></section>
+
+            <!-- Optional razor-thin print legend strip (toggled from Print Studio; invaluable in B&W!) -->
+            <footer class="print-legend-bar" id="printLegendBar" aria-hidden="true">
+              <div class="plb-items">
+                <span class="plb-item"><i class="plb-sw is-reg"></i> روز عادی</span>
+                <span class="plb-item"><i class="plb-sw is-fri"></i> جمعه (تعطیل)</span>
+                <span class="plb-item"><i class="plb-sw is-hol"></i> تعطیل رسمی</span>
+                <span class="plb-item"><i class="plb-sw is-both"></i> جمعه و تعطیل رسمی</span>
+              </div>
+              <div class="plb-meta" dir="ltr">φCalendar 1405 · c.phicloud.ir</div>
+            </footer>
           </section>
         </div>
       </div>
     </main>
+
+    <!-- Slide-Over Print Studio & Theme Drawer -->
+    <div class="studio-backdrop" id="studioModal" hidden>
+      <aside class="studio-drawer" role="dialog" aria-modal="true" aria-labelledby="studioTitle">
+        <div class="day-drawer-head">
+          <div>
+            <h2 id="studioTitle">استودیوی چاپ و تم</h2>
+            <p>کاملاً برداری (Vector) · مناسب چاپ رنگی بزرگ و سیاه‌وسفید ارزان</p>
+          </div>
+          <button type="button" class="day-modal-close" id="studioClose" aria-label="بستن">×</button>
+        </div>
+
+        <div class="studio-body">
+          <!-- 1. Theme Cards -->
+          <section class="studio-section">
+            <h3 class="drawer-section-title">تم ظاهری پوستر (نمایش و چاپ)</h3>
+            <div class="theme-grid">
+              <button type="button" class="theme-card is-active" data-poster-theme="classic" aria-pressed="true">
+                <span class="tc-preview tc-classic"><i></i><i></i><i></i></span>
+                <span class="tc-copy">
+                  <strong>رنگی کلاسیک</strong>
+                  <small>طرح اصلی محبوب شما · چهارفصل رنگی</small>
+                </span>
+              </button>
+
+              <button type="button" class="theme-card is-recommended" data-poster-theme="bw-pro" aria-pressed="false">
+                <span class="tc-preview tc-bw-pro"><i></i><i></i><i></i></span>
+                <span class="tc-copy">
+                  <strong>سیاه‌وسفید حرفه‌ای <em>کم‌مصرف</em></strong>
+                  <small>پس‌زمینه سفید، هاشور جمعه، کادر سیاه تعطیلات — صفر افت جزئیات</small>
+                </span>
+              </button>
+
+              <button type="button" class="theme-card" data-poster-theme="bw-bold" aria-pressed="false">
+                <span class="tc-preview tc-bw-bold"><i></i><i></i><i></i></span>
+                <span class="tc-copy">
+                  <strong>سیاه‌وسفید پوستری</strong>
+                  <small>مونوکروم گالری با کنتراست بالا و قاب زغالی</small>
+                </span>
+              </button>
+
+              <button type="button" class="theme-card" data-poster-theme="ocean" aria-pressed="false">
+                <span class="tc-preview tc-ocean"><i></i><i></i><i></i></span>
+                <span class="tc-copy">
+                  <strong>اقیانوس <bdi dir="ltr">φ Cloud</bdi></strong>
+                  <small>هماهنگ با رنگ‌بندی آبی، فیروزه‌ای و سرمه‌ای مجموعه</small>
+                </span>
+              </button>
+
+              <button type="button" class="theme-card" data-poster-theme="warm" aria-pressed="false">
+                <span class="tc-preview tc-warm"><i></i><i></i><i></i></span>
+                <span class="tc-copy">
+                  <strong>گرم و مینیمال</strong>
+                  <small>کاغذ عاجی لطیف با پالت خاکی، مناسب قاب چوبی</small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 2. Paper Sizes (A4 desk -> A0 / 120x65 XL wall plotter) -->
+          <section class="studio-section">
+            <h3 class="drawer-section-title">ابعاد کاغذ و پوستر</h3>
+            <div class="paper-size-grid">
+              <button type="button" class="ps-card is-active" data-print-size="poster" aria-pressed="true">
+                <strong dir="ltr">93×50 cm</strong>
+                <span>پوستر عریض اصلی</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="xl" aria-pressed="false">
+                <strong dir="ltr">120×65 cm</strong>
+                <span>پوستر دیواری خیلی بزرگ (XL)</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="b1" aria-pressed="false">
+                <strong dir="ltr">100×70 cm</strong>
+                <span>استاندارد چاپی ۷۰×۱۰۰</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="a0" aria-pressed="false">
+                <strong dir="ltr">A0 · 118.9×84.1</strong>
+                <span>پلاتر اداری و معماری</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="a1" aria-pressed="false">
+                <strong dir="ltr">A1 · 84.1×59.4</strong>
+                <span>پوستر متوسط</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="a2" aria-pressed="false">
+                <strong dir="ltr">A2 · 59.4×42</strong>
+                <span>دیوار کوچک / میز کار</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="a3" aria-pressed="false">
+                <strong dir="ltr">A3 · 42×29.7</strong>
+                <span>چاپ ارزان فروشگاهی</span>
+              </button>
+              <button type="button" class="ps-card" data-print-size="a4" aria-pressed="false">
+                <strong dir="ltr">A4 · 29.7×21</strong>
+                <span>نسخه رومیزی خانگی</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- 3. Pro Print Options -->
+          <section class="studio-section">
+            <h3 class="drawer-section-title">تنظیمات کیفیت و جزئیات چاپ</h3>
+            <div class="studio-switches">
+              <label class="sync-switch-row">
+                <span>
+                  <strong>تقویت کنتراست و ضخامت خطوط</strong>
+                  <small>برای چاپگرهای لیزری و کپی سیاه‌وسفید</small>
+                </span>
+                <input type="checkbox" id="optInkBoost" />
+              </label>
+
+              <label class="sync-switch-row">
+                <span>
+                  <strong>راهنمای علائم در پایین پوستر (Legend)</strong>
+                  <small>نمایش کلید تشخیص جمعه، تعطیل رسمی و روز عادی</small>
+                </span>
+                <input type="checkbox" id="optPrintLegend" />
+              </label>
+
+              <label class="sync-switch-row">
+                <span>
+                  <strong>نشانگرهای برش گوشه (Crop Marks)</strong>
+                  <small>برای برش دقیق در چاپخانه و پلات</small>
+                </span>
+                <input type="checkbox" id="optCropMarks" />
+              </label>
+
+              <label class="sync-switch-row">
+                <span>
+                  <strong>خطوط ظریف یادداشت داخل روزها</strong>
+                  <small>برای نوشتن با خودکار روی تقویم دیواری</small>
+                </span>
+                <input type="checkbox" id="optNoteLines" />
+              </label>
+
+              <label class="sync-switch-row">
+                <span>
+                  <strong>موعدهای <bdi dir="ltr">φPlanner</bdi> روی چاپ</strong>
+                  <small>نیازمند اتصال حساب کاربری</small>
+                </span>
+                <input type="checkbox" id="optPrintDeadlines" />
+              </label>
+            </div>
+          </section>
+
+          <!-- 4. One-Click Actions & Print Tips -->
+          <section class="studio-section studio-cta-stack">
+            <button type="button" class="btn-primary-cal" id="studioPrintCurrentBtn">
+              چاپ با تنظیمات فعلی
+            </button>
+            <button type="button" class="btn-bw-quick" id="studioPrintBwBtn">
+              چاپ فوری سیاه‌وسفید کم‌مصرف (پیشنهادی)
+            </button>
+            <div class="print-tips-box">
+              <strong>تنظیمات پیشنهادی پنجره چاپ:</strong>
+              <span>جهت: Landscape · حاشیه: None · مقیاس: 100% · Background graphics: فعال</span>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
 
     <!-- Screen-only Day Detail Slide-Over Drawer (Occasions + Live φPlanner Day Schedule) -->
     <div class="drawer-backdrop" id="dayModal" hidden>
@@ -140,13 +351,11 @@
         <div class="day-modal-badges" id="dayModalBadges"></div>
 
         <div class="day-drawer-body">
-          <!-- 1. Official Calendar Occasions -->
           <section class="drawer-section">
             <h3 class="drawer-section-title">مناسبت‌های تقویم</h3>
             <ul class="day-modal-events" id="dayModalEvents"></ul>
           </section>
 
-          <!-- 2. Live φPlanner Synced Schedule -->
           <section class="drawer-section" id="plannerSection">
             <div class="drawer-section-head">
               <h3 class="drawer-section-title">برنامه <bdi dir="ltr">φPlanner</bdi></h3>
@@ -176,7 +385,6 @@
                 <ul class="planner-list" id="plannerTasksList"></ul>
               </div>
 
-              <!-- Quick Add Form (Two-Way Sync back to φPlanner) -->
               <div class="quick-add-wrap">
                 <button type="button" class="quick-add-toggle" id="quickAddToggle">
                   + افزودن سریع موعد یا کار به این روز
@@ -233,7 +441,7 @@
         </div>
 
         <div id="syncUnconfiguredBox" class="sync-alert" hidden>
-          پیکربندی سرویس ابری روی سرور هنوز تنظیم نشده است. پس از ثبت متغیرهای محیطی Supabase روی ورکر کلودفلر، همگام‌سازی فعال می‌شود.
+          پیکربندی سرویس ابری روی سرور هنوز تنظیم نشده است.
         </div>
 
         <form id="syncLoginForm" class="sync-form">
